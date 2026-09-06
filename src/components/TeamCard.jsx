@@ -40,9 +40,13 @@ const TeamCard = ({ member, variant = 'default', badge }) => {
         )}
 
         <img
-          src={member.profilePic}
+          src={member.profilePic || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=2e3191&color=fff&size=400`}
           alt={member.name}
           className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=2e3191&color=fff&size=400`;
+          }}
         />
       </div>
 

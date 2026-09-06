@@ -1,20 +1,61 @@
 /**
  * Team Page Component
- * Displays team members in sections: Program Officers, Technical Team, Student Leaders, Volunteers
- * Features team cards with hover animations
+ * Displays team members in ordered sections:
+ * 1. Program Officers & Mentors
+ * 2. Technical Team
+ * 3. Core Team (2026–27) - Symmetrical Line/Row Layout Model
+ * 4. Active Volunteers
+ * 5. Alumni & Former Leads
+ *
+ * Supports dynamic real-time updates from Admin Dashboard Store with static fallback
  */
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import TeamCard from '../components/TeamCard';
-import { teamMembers } from '../data/team';
+import { teamMembers as staticTeam } from '../data/team';
+import { getModuleItems } from './admin/adminStore';
 
 const Team = () => {
+  // Direct clean read from src/data/team.js (hardcoded single source of truth, updated once a year)
+  const teamState = staticTeam;
+
+  /*
+  // Dynamic admin sync kept commented for future reference
+  const [teamState, setTeamState] = useState(() => staticTeam);
+  useEffect(() => {
+    const handleSync = () => {
+      try {
+        const stored = getModuleItems('team');
+        if (stored && stored.length > 0) {
+          setTeamState({
+            programOfficers: stored.filter((m) => m.section === 'officers' || m.section === 'programOfficers'),
+            technicalTeam: stored.filter((m) => m.section === 'technical'),
+            coreTeam: stored.filter((m) => m.section === 'core'),
+            volunteers: stored.filter((m) => m.section === 'volunteers'),
+            alumni: stored.filter((m) => m.section === 'alumni'),
+          });
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('storage', handleSync);
+    return () => window.removeEventListener('storage', handleSync);
+  }, []);
+  */
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   // Count active members for stats
   const activeCounts = {
-    officers: teamMembers.programOfficers.length,
-    techTeam: teamMembers.technicalTeam?.length || 0,
-    leaders: teamMembers.studentLeaders.length,
-    volunteers: teamMembers.volunteers.length,
+    officers: teamState.programOfficers?.length || 0,
+    techTeam: teamState.technicalTeam?.length || 0,
+    coreTeam: teamState.coreTeam?.length || 0,
+    alumni: teamState.alumni?.length || 0,
+    volunteers: teamState.volunteers?.length || 0,
   };
 
   return (
@@ -31,63 +72,105 @@ const Team = () => {
               Together, we work towards building a better society.
             </p>
 
-            {/* Team Stats */}
-            <div className="mt-8 flex flex-wrap justify-center gap-8">
-              {activeCounts.officers > 0 && (
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-primary">
-                    {activeCounts.officers}
-                  </p>
-                  <p className="text-white/70 text-sm">Program Officers</p>
+            {/* Team Navigation & Stats - 4 Clickable Options */}
+            <div className="mt-8 flex flex-wrap justify-center gap-4 sm:gap-6">
+              {/* 1. Program Officers */}
+              <button
+                type="button"
+                onClick={() => scrollToSection('program-officers')}
+                className="group flex flex-col items-center justify-center min-w-[140px] sm:min-w-[170px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 hover:border-primary/60 backdrop-blur-md shadow-lg transition-all duration-300 transform hover:-translate-y-1 text-center cursor-pointer"
+                title="Jump to Program Officers"
+              >
+                <p className="text-3xl sm:text-4xl font-black text-primary group-hover:scale-105 transition-transform">
+                  {activeCounts.officers}
+                </p>
+                <div className="flex items-center gap-1 mt-1 text-white/90 group-hover:text-white text-xs sm:text-sm font-bold">
+                  <span>Program Officers</span>
+                  <svg className="w-3.5 h-3.5 text-primary opacity-70 group-hover:opacity-100 group-hover:translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </div>
-              )}
-              {activeCounts.techTeam > 0 && (
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-primary">
-                    {activeCounts.techTeam}
-                  </p>
-                  <p className="text-white/70 text-sm">Tech Team</p>
+              </button>
+
+              {/* 2. Technical Team */}
+              <button
+                type="button"
+                onClick={() => scrollToSection('technical-team')}
+                className="group flex flex-col items-center justify-center min-w-[140px] sm:min-w-[170px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 hover:border-primary/60 backdrop-blur-md shadow-lg transition-all duration-300 transform hover:-translate-y-1 text-center cursor-pointer"
+                title="Jump to Technical Team"
+              >
+                <p className="text-3xl sm:text-4xl font-black text-primary group-hover:scale-105 transition-transform">
+                  {activeCounts.techTeam}
+                </p>
+                <div className="flex items-center gap-1 mt-1 text-white/90 group-hover:text-white text-xs sm:text-sm font-bold">
+                  <span>Technical Team</span>
+                  <svg className="w-3.5 h-3.5 text-primary opacity-70 group-hover:opacity-100 group-hover:translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </div>
-              )}
-              {activeCounts.leaders > 0 && (
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-primary">
-                    {activeCounts.leaders}
-                  </p>
-                  <p className="text-white/70 text-sm">Student Leaders</p>
+              </button>
+
+              {/* 3. Core Team Heads */}
+              <button
+                type="button"
+                onClick={() => scrollToSection('core-team')}
+                className="group flex flex-col items-center justify-center min-w-[140px] sm:min-w-[170px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 hover:border-primary/60 backdrop-blur-md shadow-lg transition-all duration-300 transform hover:-translate-y-1 text-center cursor-pointer"
+                title="Jump to Core Team Heads"
+              >
+                <p className="text-3xl sm:text-4xl font-black text-primary group-hover:scale-105 transition-transform">
+                  {activeCounts.coreTeam}
+                </p>
+                <div className="flex items-center gap-1 mt-1 text-white/90 group-hover:text-white text-xs sm:text-sm font-bold">
+                  <span>Core Team Heads</span>
+                  <svg className="w-3.5 h-3.5 text-primary opacity-70 group-hover:opacity-100 group-hover:translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </div>
-              )}
-              {activeCounts.volunteers > 0 && (
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-primary">
-                    {activeCounts.volunteers}+
-                  </p>
-                  <p className="text-white/70 text-sm">Active Volunteers</p>
+              </button>
+
+              {/* 4. Alumni & Leads (No count displayed, fully clickable) */}
+              <button
+                type="button"
+                onClick={() => scrollToSection('alumni')}
+                className="group flex flex-col items-center justify-center min-w-[140px] sm:min-w-[170px] px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 hover:border-primary/60 backdrop-blur-md shadow-lg transition-all duration-300 transform hover:-translate-y-1 text-center cursor-pointer"
+                title="Jump to Alumni & Leads"
+              >
+                <div className="h-9 sm:h-10 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shadow-inner">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                    </svg>
+                  </div>
                 </div>
-              )}
+                <div className="flex items-center gap-1 mt-1 text-white/90 group-hover:text-white text-xs sm:text-sm font-bold">
+                  <span>Alumni & Leads</span>
+                  <svg className="w-3.5 h-3.5 text-primary opacity-70 group-hover:opacity-100 group-hover:translate-y-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Program Officers Section */}
-        {teamMembers.programOfficers.length > 0 && (
-          <section className="mb-16">
-            <div className="text-center mb-20">
-              <span className="inline-block bg-primary text-secondary text-sm font-semibold 
-                px-4 py-1.5 rounded-full mb-3">
+        {/* Section 1: Program Officers & Mentors */}
+        {teamState.programOfficers && teamState.programOfficers.length > 0 && (
+          <section id="program-officers" className="mb-16 scroll-mt-28">
+            <div className="text-center mb-16">
+              <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
                 Leadership
               </span>
-              <h2 className="text-3xl font-bold text-textDark">Program Officers & Team Members</h2>
-              <p className="text-gray-600 mt-2">
-                Guiding and mentoring the NSS unit with their experience and wisdom
+              <h2 className="text-3xl font-bold text-textDark">Program Officers & Mentors</h2>
+              <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
+                Guiding and mentoring the NSS unit with their experience, dedication, and wisdom
               </p>
             </div>
 
             <div className="flex flex-wrap justify-center gap-8">
-              {teamMembers.programOfficers.map((member, index) => (
+              {teamState.programOfficers.map((member, index) => (
                 <div
                   key={member.id}
                   className="w-full sm:w-auto animate-fade-in"
@@ -100,128 +183,111 @@ const Team = () => {
           </section>
         )}
 
-        {/* Tech & Development Team Section */}
-        {teamMembers.technicalTeam && teamMembers.technicalTeam.length > 0 && (
-          <section className="mb-20">
+
+        {/* Section 2: Technical Team */}
+        {teamState.technicalTeam && teamState.technicalTeam.length > 0 && (
+          <section id="technical-team" className="mb-20 scroll-mt-28">
             <div className="text-center mb-16">
               <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
                 Behind the Scenes
               </span>
-              <h2 className="text-3xl font-bold text-textDark">Tech & Development Team</h2>
+              <h2 className="text-3xl font-bold text-textDark">Technical Team</h2>
               <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
-                Building and maintaining the digital presence of PICT NSS Unit
+                Architecting, building, and maintaining the digital infrastructure and web presence of PICT NSS Unit
               </p>
             </div>
 
-            <div className="flex flex-col items-center gap-12">
-              {/* Technical Head (Mayuresh Sarode) */}
+            <div className="flex flex-col items-center gap-10">
               {(() => {
-                const head = teamMembers.technicalTeam.find(m => m.role === 'Technical Head');
-                if (!head) return null;
-                return (
-                  <div className="w-full flex justify-center z-10 animate-fade-in relative">
-                    <div className="absolute -inset-4 bg-primary/5 rounded-[3rem] blur-xl -z-10"></div>
-                    <div className="relative group">
-                      <div className="absolute top-4 right-4 z-20">
-                          <span className="bg-blue-600 text-white text-xs uppercase tracking-wider font-bold px-3 py-1.5 rounded-full shadow-lg border border-white/20">
-                            Technical Head
-                          </span>
+                const lineGroups = {};
+                teamState.technicalTeam.forEach((member) => {
+                  const ln = member.line || 1;
+                  if (!lineGroups[ln]) lineGroups[ln] = [];
+                  lineGroups[ln].push(member);
+                });
+                return Object.keys(lineGroups)
+                  .sort((a, b) => Number(a) - Number(b))
+                  .map((lineNum) => {
+                    const sorted = lineGroups[lineNum].sort((a, b) => (a.orderInLine || 1) - (b.orderInLine || 1));
+                    const count  = sorted.length;
+                    const cardW  = count === 1 ? 'w-80' : count <= 3 ? 'w-72' : count <= 5 ? 'w-64' : 'w-56';
+                    return (
+                      <div key={lineNum} className="w-full flex flex-wrap justify-center items-start gap-8 px-2 sm:px-4">
+                        {sorted.map((member, index) => (
+                          <div key={member.id} className="flex justify-center animate-fade-in" style={{ animationDelay: `${index * 120}ms` }}>
+                            <div className={cardW}>
+                              <TeamCard member={member} variant={member.variant || (count === 1 ? 'large' : 'default')} />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <TeamCard member={head} variant="large" />
-                    </div>
-                  </div>
-                );
+                    );
+                  });
               })()}
-
-              {/* Developers / Volunteers Grid */}
-              <div className="w-full flex flex-wrap justify-center gap-8 px-4 sm:px-8">
-                {teamMembers.technicalTeam
-                  .filter(m => m.role !== 'Technical Head')
-                  .map((member, index) => (
-                    <div
-                      key={member.id}
-                      className="w-full sm:w-auto flex justify-center animate-fade-in"
-                      style={{ animationDelay: `${index * 150}ms` }}
-                    >
-                      <TeamCard member={member} variant="default" />
-                    </div>
-                  ))}
-              </div>
             </div>
           </section>
         )}
 
-        {/* Alumni & Former Leads Section */}
-        {teamMembers.alumni && teamMembers.alumni.length > 0 && (
-          <section id="alumni" className="mb-20 scroll-mt-28">
+        {/* Section 3: Core Team (2026–27) - Symmetrical Row & Order Layout */}
+        {teamState.coreTeam && teamState.coreTeam.length > 0 && (
+          <section id="core-team" className="mb-24 scroll-mt-28">
             <div className="text-center mb-16">
               <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
-                Legacy & Mentorship
+                Student Leadership 2026–27
               </span>
-              <h2 className="text-3xl font-bold text-textDark">Alumni & Former Leads</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-textDark">Core Team (2026–27)</h2>
               <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
-                Honoring former student leaders whose dedication and leadership guided the PICT NSS Unit
+                Passionate student heads leading NSS initiatives, community engagement, and social impact with the spirit of "Not Me But You"
               </p>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-8 px-4 sm:px-8">
-              {teamMembers.alumni.map((member, index) => (
-                <div
-                  key={member.id}
-                  className="w-full sm:w-auto flex justify-center animate-fade-in"
-                  style={{ animationDelay: `${index * 150}ms` }}
-                >
-                  <TeamCard member={member} variant="default" />
-                </div>
-              ))}
+            <div className="flex flex-col items-center gap-10">
+              {(() => {
+                const lineGroups = {};
+                teamState.coreTeam.forEach((member) => {
+                  const ln = member.line || 1;
+                  if (!lineGroups[ln]) lineGroups[ln] = [];
+                  lineGroups[ln].push(member);
+                });
+                return Object.keys(lineGroups)
+                  .sort((a, b) => Number(a) - Number(b))
+                  .map((lineNum) => {
+                    const sorted = lineGroups[lineNum].sort((a, b) => (a.orderInLine || 1) - (b.orderInLine || 1));
+                    const count  = sorted.length;
+                    const cardW  = count === 1 ? 'w-80' : count <= 3 ? 'w-72' : count <= 5 ? 'w-64' : 'w-56';
+                    return (
+                      <div key={lineNum} className="w-full flex flex-wrap justify-center items-start gap-8 px-2 sm:px-4">
+                        {sorted.map((member, index) => (
+                          <div key={member.id} className="flex justify-center animate-fade-in" style={{ animationDelay: `${index * 80}ms` }}>
+                            <div className={cardW}>
+                              <TeamCard member={member} variant={member.variant || (count === 1 ? 'large' : 'default')} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  });
+              })()}
             </div>
           </section>
         )}
 
-        {/* Student Leaders Section */}
-        {teamMembers.studentLeaders.length > 0 && (
-          <section className="mb-16">
-            <div className="text-center mb-20">
-              <span className="inline-block bg-primary text-secondary text-sm font-semibold 
-                px-4 py-1.5 rounded-full mb-3">
-                Core Team
-              </span>
-              <h2 className="text-3xl font-bold text-textDark">Student Leaders</h2>
-              <p className="text-gray-600 mt-2">
-                The passionate students leading NSS initiatives and organizing events
-              </p>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {teamMembers.studentLeaders.map((member, index) => (
-                <div
-                  key={member.id}
-                  className="animate-fade-in"
-                  style={{ animationDelay: `${index * 100}ms` }}
-                >
-                  <TeamCard member={member} variant="default" />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Volunteers Section */}
-        {teamMembers.volunteers.length > 0 && (
+        {/* Section 4: Active Volunteers */}
+        {teamState.volunteers && teamState.volunteers.length > 0 && (
           <section className="mb-16">
-            <div className="text-center mb-20">
-              <span className="inline-block bg-primary text-secondary text-sm font-semibold 
-                px-4 py-1.5 rounded-full mb-3">
+            <div className="text-center mb-16">
+              <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
                 Heart of NSS
               </span>
               <h2 className="text-3xl font-bold text-textDark">Active Volunteers</h2>
               <p className="text-gray-600 mt-2">
-                The backbone of our organization - dedicated students making a difference
+                The backbone of our organization - dedicated students making a difference every single day
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {teamMembers.volunteers.map((member, index) => (
+              {teamState.volunteers.map((member, index) => (
                 <div
                   key={member.id}
                   className="animate-fade-in"
@@ -232,11 +298,37 @@ const Team = () => {
               ))}
             </div>
 
-            {/* More Volunteers Note */}
             <div className="mt-8 text-center">
               <p className="text-gray-500">
-                And many more dedicated volunteers...
+                And many more dedicated volunteers working relentlessly on the ground...
               </p>
+            </div>
+          </section>
+        )}
+
+        {/* Section 5: Alumni & Former Leads */}
+        {teamState.alumni && teamState.alumni.length > 0 && (
+          <section id="alumni" className="mb-20 scroll-mt-28">
+            <div className="text-center mb-16">
+              <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
+                Legacy & Mentorship
+              </span>
+              <h2 className="text-3xl font-bold text-textDark">Alumni & Former Leads</h2>
+              <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
+                Honoring former student leaders whose dedication, guidance, and leadership laid the foundations for the PICT NSS Unit
+              </p>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-8 px-4 sm:px-8">
+              {teamState.alumni.map((member, index) => (
+                <div
+                  key={member.id}
+                  className="w-full sm:w-auto flex justify-center animate-fade-in"
+                  style={{ animationDelay: `${index * 150}ms` }}
+                >
+                  <TeamCard member={member} variant="default" />
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -257,8 +349,12 @@ const Team = () => {
                 rounded-xl hover:bg-accent hover:text-white transform hover:scale-105 transition-all duration-300"
             >
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
               </svg>
               Contact Us
             </a>

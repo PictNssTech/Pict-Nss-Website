@@ -34,7 +34,8 @@ export const teamMembers = {
       id: 21,
       name: "Mayuresh Sarode",
       role: "Technical Head",
-      year: "",
+      academicYear: "2026–27",
+      year: "2026–27",
       profilePic: "/about/Mayuresh.jpeg",
       quote: "",
       linkedin: "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
@@ -112,61 +113,150 @@ export const teamMembers = {
     },
   ],
 
-  // Student Leaders (Current Year 2025)
-  // NOTE: Commented out - format preserved for future use
-  /*
-  studentLeaders: [
+  // Core Team (Newly Appointed Heads for 2026–27)
+  coreTeam: [
+    // Line 1: Overall Activity Head (Centered / Lead)
     {
-      id: 3,
-      name: "Arjun Patel",
-      role: "NSS Secretary",
-      year: "Final Year - IT",
-      profilePic: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=face",
-      quote: "Leading NSS has taught me that true leadership is about serving others selflessly.",
+      id: 101,
+      name: "Akshay Gadhve",
+      role: "Overall Activity Head",
+      academicYear: "2026–27",
+      line: 1,
+      variant: "large",
+      profilePic: "",
+      linkedin: "",
+    },
+
+    // Line 2: Public Relation Heads (Symmetrical Pair)
+    {
+      id: 102,
+      name: "Pradnya Pawar",
+      role: "Public Relation Head",
+      academicYear: "2026–27",
+      line: 2,
+      profilePic: "",
+      linkedin: "",
     },
     {
-      id: 4,
-      name: "Priya Deshmukh",
-      role: "Joint Secretary",
-      year: "Third Year - Computer",
-      profilePic: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop&crop=face",
-      quote: "Every small act of kindness creates ripples of positive change in society.",
+      id: 103,
+      name: "Kabir Malge",
+      role: "Public Relation Head",
+      academicYear: "2026–27",
+      line: 2,
+      profilePic: "",
+      linkedin: "",
+    },
+
+    // Line 3: Key Operations Leads (Treasurer, Technical Head, Publicity Head)
+    {
+      id: 104,
+      name: "Omkar Ingale",
+      role: "Treasurer",
+      academicYear: "2026–27",
+      line: 3,
+      profilePic: "",
+      linkedin: "",
     },
     {
-      id: 5,
-      name: "Rohit Singh",
-      role: "Activities Coordinator",
-      year: "Third Year - E&TC",
-      profilePic: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face",
-      quote: "Organizing activities that bring smiles to people's faces is the best feeling.",
+      id: 114,
+      name: "Mayuresh Sarode",
+      role: "Technical Head",
+      academicYear: "2026–27",
+      line: 3,
+      profilePic: "/about/Mayuresh.jpeg",
+      linkedin: "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
     },
     {
-      id: 6,
-      name: "Ananya Kulkarni",
-      role: "Documentation Head",
-      year: "Third Year - IT",
-      profilePic: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face",
-      quote: "Capturing moments of service preserves the spirit of NSS for generations.",
+      id: 105,
+      name: "Shruti Shinde",
+      role: "Publicity Head",
+      academicYear: "2026–27",
+      line: 3,
+      profilePic: "",
+      linkedin: "",
+    },
+
+    // Line 4: Creative & Editorial Heads (Design & Content)
+    {
+      id: 106,
+      name: "Divya Thag",
+      role: "Design Head",
+      academicYear: "2026–27",
+      line: 4,
+      profilePic: "",
+      linkedin: "",
     },
     {
-      id: 7,
-      name: "Vikram Joshi",
-      role: "Camp Coordinator",
-      year: "Final Year - Computer",
-      profilePic: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
-      quote: "NSS camps are where bonds are formed and lives are transformed.",
+      id: 107,
+      name: "Om Tewale",
+      role: "Design Head",
+      academicYear: "2026–27",
+      line: 4,
+      profilePic: "",
+      linkedin: "",
     },
     {
-      id: 8,
-      name: "Sneha Patil",
-      role: "Social Media Head",
-      year: "Second Year - IT",
-      profilePic: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop&crop=face",
-      quote: "Spreading awareness through social media amplifies our impact exponentially.",
+      id: 108,
+      name: "Shreya Pawate",
+      role: "Content Head",
+      academicYear: "2026–27",
+      line: 4,
+      profilePic: "",
+      linkedin: "",
+    },
+    {
+      id: 109,
+      name: "Aniket Joshi",
+      role: "Content Head",
+      academicYear: "2026–27",
+      line: 4,
+      profilePic: "",
+      linkedin: "",
+    },
+
+    // Line 5: Operations & Media Heads (Data/CCA & Social Media/Videography)
+    {
+      id: 110,
+      name: "Payal Chavan",
+      role: "Data & CCA Head",
+      academicYear: "2026–27",
+      line: 5,
+      profilePic: "",
+      linkedin: "",
+    },
+    {
+      id: 111,
+      name: "Krushna Dhurve",
+      role: "Data & CCA Head",
+      academicYear: "2026–27",
+      line: 5,
+      profilePic: "",
+      linkedin: "",
+    },
+    {
+      id: 112,
+      name: "Abhijeet Salunke",
+      role: "Social Media & Videography Head",
+      academicYear: "2026–27",
+      line: 5,
+      profilePic: "",
+      linkedin: "",
+    },
+    {
+      id: 113,
+      name: "Aarush Harkal",
+      role: "Social Media & Videography Head",
+      academicYear: "2026–27",
+      line: 5,
+      profilePic: "",
+      linkedin: "",
     },
   ],
-  */
-  studentLeaders: [],
+
+  // Backward compatibility alias
+  get studentLeaders() {
+    return this.coreTeam;
+  },
 
   // Active Volunteers
   // NOTE: Commented out - format preserved for future use

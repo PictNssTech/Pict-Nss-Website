@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useLocation } from "react-router-dom";  /*For page scrolling issue*/
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // Components
 import Navbar from './components/Navbar';
@@ -29,6 +29,20 @@ import BlogForm from './pages/BlogForm';
 import Gallery from './pages/Gallery';
 import Team from './pages/Team';
 import Magazine from './pages/Magazine';
+
+// Admin Pages & Auth Guard
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminOtp from './pages/admin/AdminOtp';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import { getAdminAuth } from './pages/admin/adminStore';
+
+const ProtectedAdminRoute = ({ children }) => {
+  const auth = getAdminAuth();
+  if (!auth) {
+    return <Navigate to="/admin/login" replace />;
+  }
+  return children;
+};
 
 const ScrollToTop = () => {
   const location = useLocation();
@@ -65,57 +79,86 @@ const NotFound = () => (
   </div>
 );
 
+function AppContent() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  return (
+    <div className="App min-h-screen flex flex-col">
+      {/* Navigation Bar (hidden on dedicated admin portal views) */}
+      {!isAdminRoute && <Navbar />}
+
+      {/* Main Content Area */}
+      <main className="flex-grow">
+        <Routes>
+          {/* Home Page */}
+          <Route path="/" element={<Home />} />
+
+          {/* Activities Routes */}
+          <Route path="/activities" element={<Activities />} />
+          <Route path="/activities/:year" element={<ActivityYear />} />
+          <Route path="/activities/:year/:id" element={<ActivityDetails />} />
+
+          {/* Camps Routes */}
+          <Route path="/camps" element={<Camps />} />
+          <Route path="/camps/:year" element={<CampYear />} />
+          <Route path="/camps/:year/:id" element={<CampDetails />} />
+          <Route path="/camps/:year/:id/activity/:activityId" element={<CampActivityDetails />} />
+
+          {/* School Teaching */}
+          <Route path="/schoolteaching" element={<SchoolTeaching />} />
+          <Route path="/schoolteaching/:id" element={<SchoolTeachingDetails />} />
+
+          {/* Blogs Routes */}
+          <Route path="/blogs" element={<BlogList />} />
+          <Route path="/blogs/write" element={<BlogForm />} />
+          <Route path="/blogs/:id" element={<BlogDetail />} />
+
+          {/* Magazine Page */}
+          <Route path="/magazine" element={<Magazine />} />
+
+          {/* Gallery Page */}
+          <Route path="/gallery" element={<Gallery />} />
+
+          {/* Team Page */}
+          <Route path="/team" element={<Team />} />
+
+          {/* Admin Control Routes (Protected) */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedAdminRoute>
+                <AdminDashboard />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedAdminRoute>
+                <AdminDashboard />
+              </ProtectedAdminRoute>
+            }
+          />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/verify-otp" element={<AdminOtp />} />
+
+          {/* 404 Not Found - Catch all unmatched routes */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+
+      {/* Footer (hidden on dedicated admin portal views) */}
+      {!isAdminRoute && <Footer />}
+    </div>
+  );
+}
+
 function App() {
   return (
     <Router>
       <ScrollToTop />
-      <div className="App min-h-screen flex flex-col">
-        {/* Navigation Bar */}
-        <Navbar />
-
-        {/* Main Content Area */}
-        <main className="flex-grow">
-          <Routes>
-            {/* Home Page */}
-            <Route path="/" element={<Home />} />
-
-            {/* Activities Routes */}
-            <Route path="/activities" element={<Activities />} />
-            <Route path="/activities/:year" element={<ActivityYear />} />
-            <Route path="/activities/:year/:id" element={<ActivityDetails />} />
-
-            {/* Camps Routes */}
-            <Route path="/camps" element={<Camps />} />
-            <Route path="/camps/:year" element={<CampYear />} />
-            <Route path="/camps/:year/:id" element={<CampDetails />} />
-            <Route path="/camps/:year/:id/activity/:activityId" element={<CampActivityDetails />} />
-
-            {/*School Teaching*/}
-            <Route path="/schoolteaching" element={<SchoolTeaching />} />
-            <Route path="/schoolteaching/:id" element={<SchoolTeachingDetails />} />
-
-            {/* Blogs Routes */}
-            <Route path="/blogs" element={<BlogList />} />
-            <Route path="/blogs/write" element={<BlogForm />} />
-            <Route path="/blogs/:id" element={<BlogDetail />} />
-
-            {/* Magazine Page */}
-            <Route path="/magazine" element={<Magazine />} />
-
-            {/* Gallery Page */}
-            <Route path="/gallery" element={<Gallery />} />
-
-            {/* Team Page */}
-            <Route path="/team" element={<Team />} />
-
-            {/* 404 Not Found - Catch all unmatched routes */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-
-        {/* Footer */}
-        <Footer />
-      </div>
+      <AppContent />
     </Router>
   );
 }
