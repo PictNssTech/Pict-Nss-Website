@@ -1,4 +1,5 @@
 node_modules
+build/
 temp.js
 extract.js
 comment_output.txt

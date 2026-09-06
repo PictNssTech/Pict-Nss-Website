@@ -112,7 +112,7 @@ const Footer = () => {
             <div className="flex space-x-3 mb-6">
               {/* Instagram */}
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/pictnss/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary hover:text-secondary 
@@ -123,9 +123,9 @@ const Footer = () => {
                 </svg>
               </a>
 
-              {/* Twitter */}
+              {/* x */}
               <a
-                href="https://twitter.com"
+                href="https://x.com/pictnss"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary hover:text-secondary 
@@ -138,7 +138,7 @@ const Footer = () => {
 
               {/* LinkedIn */}
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/company/pictnss/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary hover:text-secondary 
@@ -151,7 +151,7 @@ const Footer = () => {
 
               {/* YouTube */}
               <a
-                href="https://youtube.com"
+                href="https://www.youtube.com/@PICTNSS"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-primary hover:text-secondary 

@@ -28,23 +28,14 @@ export const teamMembers = {
     },
   ],
 
-  // Tech & Development Team
+  // Tech & Development Team (Current Active Team)
   technicalTeam: [
-    {
-      id: 20,
-      name: "Rushikesh Bhabad",
-      role: "Technical Head",
-      year: "",
-      profilePic: "/about/Rushikesh.jpeg",
-      quote: "",
-      linkedin: "https://www.linkedin.com/in/rushikesh-bhabad/",
-    },
     {
       id: 21,
       name: "Mayuresh Sarode",
-      role: "NSS Volunteer & Developer",
+      role: "Technical Head",
       year: "",
-      profilePic: "about/Mayuresh.jpeg",
+      profilePic: "/about/Mayuresh.jpeg",
       quote: "",
       linkedin: "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
     },
@@ -65,7 +56,60 @@ export const teamMembers = {
       profilePic: "/about/snehal.jpeg",
       quote: "",
       linkedin: "https://www.linkedin.com/in/snehal-phatale-388221362/",
-    }
+    },
+  ],
+
+  // Alumni & Former Leads
+  alumni: [
+    {
+      id: 20,
+      name: "Rushikesh Bhabad",
+      role: "Ex-Technical Head (2025-26)",
+      year: "",
+      profilePic: "/about/Rushikesh.jpeg",
+      quote: "",
+      linkedin: "https://www.linkedin.com/in/rushikesh-bhabad/",
+    },
+  ],
+
+  // Contributors Section
+  contributors: [
+    {
+      id: 20,
+      name: "Rushikesh Bhabad",
+      role: "Ex-Technical Head (2025-26)",
+      year: "",
+      profilePic: "/about/Rushikesh.jpeg",
+      quote: "",
+      linkedin: "https://www.linkedin.com/in/rushikesh-bhabad/",
+    },
+    {
+      id: 21,
+      name: "Mayuresh Sarode",
+      role: "Technical Head",
+      year: "",
+      profilePic: "/about/Mayuresh.jpeg",
+      quote: "",
+      linkedin: "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
+    },
+    {
+      id: 22,
+      name: "Sudhan Dabhade",
+      role: "NSS Volunteer & Developer",
+      year: "",
+      profilePic: "/about/sudhan.jpeg",
+      quote: "",
+      linkedin: "https://www.linkedin.com/in/sudhandabhade/",
+    },
+    {
+      id: 23,
+      name: "Snehal Vijay Phatale",
+      role: "NSS Volunteer & Developer",
+      year: "",
+      profilePic: "/about/snehal.jpeg",
+      quote: "",
+      linkedin: "https://www.linkedin.com/in/snehal-phatale-388221362/",
+    },
   ],
 
   // Student Leaders (Current Year 2025)
@@ -199,12 +243,15 @@ export const teamMembers = {
 
 // Helper function to get all team members as flat array
 export const getAllMembers = () => {
-  return [
+  const all = [
     ...teamMembers.programOfficers,
     ...teamMembers.technicalTeam,
+    ...(teamMembers.alumni || []),
+    ...(teamMembers.contributors || []),
     ...teamMembers.studentLeaders,
     ...teamMembers.volunteers,
   ];
+  return Array.from(new Map(all.map(m => [m.id, m])).values());
 };
 
 // Get members by role category

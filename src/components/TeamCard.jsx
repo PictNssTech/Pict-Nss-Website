@@ -5,10 +5,22 @@
 
 import React from "react";
 
-const TeamCard = ({ member, variant = 'default' }) => {
+const TeamCard = ({ member, variant = 'default', badge }) => {
   // Adjust dimensions based on variant
   const cardWidth = variant === 'large' ? 'w-80' : variant === 'small' ? 'w-64' : 'w-72';
   const imgHeight = variant === 'large' ? 'h-72' : variant === 'small' ? 'h-48' : 'h-64';
+
+  const displayBadge = badge || member.badge;
+
+  const getBadgeStyle = () => {
+    if (member.badgeColor === 'purple' || displayBadge?.includes('Ex-Technical Head')) {
+      return 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-lg border border-white/30';
+    }
+    if (member.badgeColor === 'blue' || displayBadge === 'Technical Head') {
+      return 'bg-blue-600 text-white shadow-lg border border-white/20';
+    }
+    return 'bg-slate-800 text-white shadow-lg border border-white/20';
+  };
 
   return (
     <div className={`bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.06)] hover:shadow-[0_12px_30px_rgb(0,0,0,0.15)] transform hover:-translate-y-2 transition-all duration-300 ${cardWidth} overflow-hidden font-sans border border-gray-100 group`}>
@@ -17,6 +29,16 @@ const TeamCard = ({ member, variant = 'default' }) => {
       <div className={`w-full ${imgHeight} overflow-hidden relative`}>
         {/* Subtle gradient overlay to make cards look premium */}
         <div className="absolute inset-0 bg-gradient-to-t from-gray-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none"></div>
+        
+        {/* Badge Overlay */}
+        {displayBadge && (
+          <div className="absolute top-3.5 right-3.5 z-20">
+            <span className={`text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full ${getBadgeStyle()}`}>
+              {displayBadge}
+            </span>
+          </div>
+        )}
+
         <img
           src={member.profilePic}
           alt={member.name}
@@ -33,7 +55,11 @@ const TeamCard = ({ member, variant = 'default' }) => {
         </h3>
 
         {/* Role */}
-        <p className="text-blue-700 font-extrabold text-sm tracking-wide bg-blue-50 inline-block px-3 py-1 rounded-md mt-1">
+        <p className={`font-extrabold text-sm tracking-wide inline-block px-3 py-1 rounded-md mt-1 ${
+          member.role?.includes('Ex-Technical Head')
+            ? 'text-purple-800 bg-purple-50 border border-purple-200/80'
+            : 'text-blue-700 bg-blue-50'
+        }`}>
           {member.role}
         </p>
 

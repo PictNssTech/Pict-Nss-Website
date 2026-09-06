@@ -114,7 +114,7 @@ const Team = () => {
             </div>
 
             <div className="flex flex-col items-center gap-12">
-              {/* Technical Head (Rushikesh Bhabad) */}
+              {/* Technical Head (Mayuresh Sarode) */}
               {(() => {
                 const head = teamMembers.technicalTeam.find(m => m.role === 'Technical Head');
                 if (!head) return null;
@@ -134,19 +134,46 @@ const Team = () => {
               })()}
 
               {/* Developers / Volunteers Grid */}
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-4 sm:px-8">
+              <div className="w-full flex flex-wrap justify-center gap-8 px-4 sm:px-8">
                 {teamMembers.technicalTeam
                   .filter(m => m.role !== 'Technical Head')
                   .map((member, index) => (
                     <div
                       key={member.id}
-                      className="w-full flex justify-center animate-fade-in"
+                      className="w-full sm:w-auto flex justify-center animate-fade-in"
                       style={{ animationDelay: `${index * 150}ms` }}
                     >
                       <TeamCard member={member} variant="default" />
                     </div>
                   ))}
               </div>
+            </div>
+          </section>
+        )}
+
+        {/* Alumni & Former Leads Section */}
+        {teamMembers.alumni && teamMembers.alumni.length > 0 && (
+          <section id="alumni" className="mb-20 scroll-mt-28">
+            <div className="text-center mb-16">
+              <span className="inline-block bg-primary text-secondary text-sm font-semibold px-4 py-1.5 rounded-full mb-3 shadow-sm">
+                Legacy & Mentorship
+              </span>
+              <h2 className="text-3xl font-bold text-textDark">Alumni & Former Leads</h2>
+              <p className="text-gray-600 mt-2 max-w-2xl mx-auto">
+                Honoring former student leaders whose dedication and leadership guided the PICT NSS Unit
+              </p>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-8 px-4 sm:px-8">
+              {teamMembers.alumni.map((member, index) => (
+                <div
+                  key={member.id}
+                  className="w-full sm:w-auto flex justify-center animate-fade-in"
+                  style={{ animationDelay: `${index * 150}ms` }}
+                >
+                  <TeamCard member={member} variant="default" />
+                </div>
+              ))}
             </div>
           </section>
         )}
