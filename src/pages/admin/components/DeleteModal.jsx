@@ -25,9 +25,19 @@ const DeleteModal = ({
     } else {
       setMode('byTitleDate');
     }
+    setTitle('');
+    setDate('');
+    setForce(false);
     setError('');
     setConflictData(null);
   }, [itemToDelete, isOpen]);
+
+  // A confirmed "force delete" must never carry over to a different search
+  const changeSearch = (setValue) => (e) => {
+    setValue(e.target.value);
+    setForce(false);
+    setConflictData(null);
+  };
 
   if (!isOpen) return null;
 
@@ -145,7 +155,7 @@ const DeleteModal = ({
           {mode === 'byId' && itemToDelete && (
             <div className="space-y-4 text-sm text-gray-700">
               <p className="text-gray-600">
-                Are you sure you want to permanently delete this item? This action will also purge associated Cloudinary media assets.
+                Are you sure you want to permanently delete this item? Files uploaded for it are deleted too.
               </p>
               <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-1.5">
                 <div className="flex justify-between">
@@ -198,7 +208,7 @@ const DeleteModal = ({
                   required
                   placeholder="e.g. Blood Donation Drive 2026"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={changeSearch(setTitle)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all"
                 />
               </div>
@@ -212,7 +222,7 @@ const DeleteModal = ({
                   required
                   placeholder="e.g. February 05, 2026 or 2026-02-05"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={changeSearch(setDate)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all"
                 />
               </div>

@@ -1,15 +1,10 @@
 /**
  * adminStore.js - Frontend State & Data Service for PICT NSS Admin Portal
- * Login and OTP use the backend API. Activities are saved through
- * moduleApi.js; the other modules are still kept in this browser's localStorage.
+ * Login and OTP use the backend API, and website content is saved through
+ * moduleApi.js. Only the Team module still uses this browser's localStorage.
  */
 
 import { request } from '../../services/api';
-import { activities as initialActivities } from '../../data/activities';
-import { camps as initialCamps } from '../../data/camps';
-import { teachingSessions as initialTeaching } from '../../data/schoolteaching';
-import { galleryImages as initialGallery } from '../../data/gallery';
-import { magazines as initialMagazines } from '../../data/magazine';
 import { teamMembers as initialTeam } from '../../data/team';
 
 const AUTH_STORAGE_KEY = 'pict_nss_admin_auth';
@@ -129,7 +124,7 @@ export const adminLogout = () => {
   }
 };
 
-// --- DATA CRUD STORE (6 MODULES) ---
+// --- DATA CRUD STORE (TEAM MODULE) ---
 
 const getInitialTeamData = () => {
   const officers = (initialTeam.programOfficers || []).map((m, idx) => ({
@@ -176,24 +171,7 @@ const getInitialTeamData = () => {
   return [...officers, ...tech, ...core, ...alumni, ...volunteers];
 };
 
-const getInitialDataForModule = (moduleKey) => {
-  switch (moduleKey) {
-    case 'activities':
-      return initialActivities;
-    case 'camps':
-      return initialCamps;
-    case 'schoolteaching':
-      return initialTeaching;
-    case 'gallery':
-      return initialGallery;
-    case 'magazine':
-      return initialMagazines;
-    case 'team':
-      return getInitialTeamData();
-    default:
-      return [];
-  }
-};
+const getInitialDataForModule = (moduleKey) => (moduleKey === 'team' ? getInitialTeamData() : []);
 
 export const archiveBatchToAlumni = (academicYear = '2026–27') => {
   const members = getModuleItems('team');

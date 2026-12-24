@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   deleteModuleItemsByIds,
   deleteModuleItemsBySection,
   resetModuleData,
   archiveBatchToAlumni
 } from '../adminStore';
-import { loadItems, createItem, updateItem, deleteItem, deleteItemByTitleDate } from '../moduleApi';
+import { isLiveModule, loadItems, createItem, updateItem, deleteItem, deleteItemByTitleDate } from '../moduleApi';
 import DeleteModal from './DeleteModal';
-import ActivityFormFields from './ActivityFormFields';
+import { MODULE_FORMS, newFormData } from '../moduleForms';
+import ContentForm from './ContentForm';
 // import SectionLayoutDesigner from './SectionLayoutDesigner'; // Kept commented locally for future reference
 
 const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
@@ -20,6 +21,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   const [selectedSection, setSelectedSection] = useState('ALL'); // For team module
   const [searchQuery, setSearchQuery] = useState('');
   const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
 
   // Form State
   const [editingItem, setEditingItem] = useState(null);
@@ -109,7 +111,8 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
-    setTimeout(() => setToast(null), 3500);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3500);
   };
 
   // Extract unique years from items
@@ -167,15 +170,8 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
         email: '',
         ...prefill, // override defaults with any pre-fill from Layout Designer
       });
-    } else if (moduleKey === 'activities') {
-      setFormData({ year: new Date().getFullYear() });
     } else {
-      setFormData({
-        year: new Date().getFullYear(),
-        date: new Date().toISOString().split('T')[0],
-        volunteers: 30,
-        category: moduleKey === 'gallery' ? 'Activities' : undefined
-      });
+      setFormData(newFormData(moduleKey));
     }
     setActiveTab('upload');
   };
@@ -183,16 +179,19 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   // Handle opening edit form
   const handleOpenEdit = (item) => {
     setEditingItem(item);
-    setFormData({
-      ...item,
-      name: item.name || item.title || '',
-      line: item.line || 1,
-      orderInLine: item.orderInLine || 1,
-      variant: item.variant || 'default',
-      section: item.section || 'core',
-      academicYear: item.academicYear || '2026–27',
-      galleryInput: Array.isArray(item.gallery) ? item.gallery.join('\n') : ''
-    });
+    if (moduleKey === 'team') {
+      setFormData({
+        ...item,
+        name: item.name || item.title || '',
+        line: item.line || 1,
+        orderInLine: item.orderInLine || 1,
+        variant: item.variant || 'default',
+        section: item.section || 'core',
+        academicYear: item.academicYear || '2026–27'
+      });
+    } else {
+      setFormData(item.form);
+    }
     setActiveTab('edit');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -201,7 +200,6 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setFormLoading(true);
-    const rememberUploads = (images) => setFormData((prev) => ({ ...prev, ...images }));
 
     try {
       const processed = { ...formData };
@@ -215,19 +213,12 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
         processed.variant = processed.variant || 'default';
         processed.date = processed.academicYear || '2026–27';
       }
-      if (processed.galleryInput) {
-        processed.gallery = processed.galleryInput
-          .split('\n')
-          .map((url) => url.trim())
-          .filter(Boolean);
-        delete processed.galleryInput;
-      }
 
       if (activeTab === 'upload') {
-        const created = await createItem(moduleKey, processed, rememberUploads);
+        const created = await createItem(moduleKey, processed, setFormData);
         showToast(`Successfully added "${created.name || created.title || 'Record'}"!`);
       } else {
-        const updated = await updateItem(moduleKey, editingItem.id, processed, rememberUploads);
+        const updated = await updateItem(moduleKey, editingItem.id, processed, setFormData);
         showToast(`Successfully updated "${updated.name || updated.title || 'Record'}"!`);
       }
 
@@ -325,7 +316,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
 
           <button
             type="button"
-            onClick={handleOpenUpload}
+            onClick={() => handleOpenUpload()}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'upload'
                 ? 'bg-secondary text-white shadow-md shadow-secondary/20'
@@ -515,7 +506,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
               <p className="text-gray-500 text-xs mt-1">Try resetting your search query or filter, or add a new record.</p>
               <button
                 type="button"
-                onClick={handleOpenUpload}
+                onClick={() => handleOpenUpload()}
                 className="mt-4 px-4 py-2 bg-secondary text-white text-xs font-bold rounded-xl shadow hover:bg-secondary/90 transition-all"
               >
                 + {moduleKey === 'team' ? 'Add Team Member' : 'Upload First Record'}
@@ -711,6 +702,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                         <img
                           src={previewImg}
                           alt={item.title || 'Preview'}
+                          loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           onError={(e) => {
                             e.target.src = 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=400';
@@ -731,7 +723,10 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                     <div className="p-5 flex-grow">
                       <div className="flex items-center justify-between text-xs text-gray-400 mb-1 font-medium">
                         <span>{itemDate}</span>
-                        {item.volunteers && (
+                        {item.isPublished === false && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">Hidden</span>
+                        )}
+                        {item.volunteers > 0 && (
                           <span className="text-secondary font-semibold">{item.volunteers} Volunteers</span>
                         )}
                       </div>
@@ -800,7 +795,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
           )}
 
           {/* Footer Reset utility */}
-          <div className="pt-6 text-center">
+          {!isLiveModule(moduleKey) && <div className="pt-6 text-center">
             <button
               type="button"
               onClick={handleResetData}
@@ -808,7 +803,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
             >
               Reset {moduleTitle} to original seed data
             </button>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -1131,257 +1126,12 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                   />
                 </div>
               </>
-            ) : moduleKey === 'activities' ? (
-              <ActivityFormFields formData={formData} setFormData={setFormData} />
             ) : (
-              <>
-                {/* Title */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Title <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Blood Donation Drive 2027"
-                    value={formData.title || ''}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none font-medium"
-                  />
-                </div>
-
-                {/* Year & Date Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Academic / Event Year <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="2000"
-                      max="2100"
-                      placeholder="e.g. 2027"
-                      value={formData.year || ''}
-                      onChange={(e) => setFormData({ ...formData, year: Number(e.target.value) })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Date <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. February 05, 2027 or 2027-02-05"
-                      value={formData.date || formData.dates || formData.publishDate || ''}
-                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none font-medium"
-                    />
-                  </div>
-                </div>
-
-                {/* Module-Specific Fields */}
-                {moduleKey === 'schoolteaching' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Week Label <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Week 27"
-                        value={formData.weekLabel || ''}
-                        onChange={(e) => setFormData({ ...formData, weekLabel: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        School Name
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Vimlabai Lunkad Vidyalaya"
-                        value={formData.schoolName || ''}
-                        onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Target Class / Standard
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 1st - 7th Standard"
-                        value={formData.targetClass || ''}
-                        onChange={(e) => setFormData({ ...formData, targetClass: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {moduleKey === 'gallery' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Category <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={formData.category || 'Activities'}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none bg-white font-medium"
-                      >
-                        <option value="Activities">Activities</option>
-                        <option value="Camps">Camps</option>
-                        <option value="SchoolTeaching">School Teaching</option>
-                        <option value="Magazine">Magazine</option>
-                        <option value="General">General</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Photo URL (Cloudinary / Web) <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        placeholder="https://res.cloudinary.com/..."
-                        value={formData.src || ''}
-                        onChange={(e) => setFormData({ ...formData, src: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {moduleKey === 'magazine' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Subtitle
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Journey of Service"
-                        value={formData.subtitle || ''}
-                        onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Total Pages
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        placeholder="24"
-                        value={formData.totalPages || ''}
-                        onChange={(e) => setFormData({ ...formData, totalPages: Number(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Accent Color
-                      </label>
-                      <input
-                        type="color"
-                        value={formData.accentColor || '#1E40AF'}
-                        onChange={(e) => setFormData({ ...formData, accentColor: e.target.value })}
-                        className="w-full h-11 p-1 rounded-xl border border-gray-200 cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Thumbnail / Cover Image (unless gallery module which has src) */}
-                {moduleKey !== 'gallery' && (
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Primary Thumbnail / Cover Image URL (Cloudinary)
-                    </label>
-                    <input
-                      type="url"
-                      placeholder="https://res.cloudinary.com/..."
-                      value={formData.thumbnail || formData.coverImage || ''}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          thumbnail: e.target.value,
-                          coverImage: e.target.value
-                        })
-                      }
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                    />
-                    {(formData.thumbnail || formData.coverImage) && (
-                      <div className="mt-2 flex items-center gap-3">
-                        <img
-                          src={formData.thumbnail || formData.coverImage}
-                          alt="Thumbnail preview"
-                          className="w-16 h-12 rounded-lg object-cover border border-gray-200"
-                          onError={(e) => (e.target.style.display = 'none')}
-                        />
-                        <span className="text-xs text-gray-400">Live preview of thumbnail</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Short Description */}
-                {moduleKey !== 'gallery' && (
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Short Description
-                    </label>
-                    <textarea
-                      rows={2}
-                      placeholder="A concise summary displayed on cards..."
-                      value={formData.shortDescription || ''}
-                      onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                    />
-                  </div>
-                )}
-
-                {/* Detailed Description */}
-                {moduleKey !== 'gallery' && (
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Full Detailed Description
-                    </label>
-                    <textarea
-                      rows={4}
-                      placeholder="Full narrative description of the event or report..."
-                      value={formData.description || ''}
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                    />
-                  </div>
-                )}
-
-                {/* Gallery URLs (Multiple images support) */}
-                {(moduleKey === 'camps' || moduleKey === 'schoolteaching') && (
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                      Event Gallery Images (one Cloudinary URL per line)
-                    </label>
-                    <textarea
-                      rows={3}
-                      placeholder="https://res.cloudinary.com/...\nhttps://res.cloudinary.com/..."
-                      value={formData.galleryInput !== undefined ? formData.galleryInput : (Array.isArray(formData.gallery) ? formData.gallery.join('\n') : '')}
-                      onChange={(e) => setFormData({ ...formData, galleryInput: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 font-mono text-xs focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                    />
-                  </div>
-                )}
-              </>
+              <ContentForm
+                fields={MODULE_FORMS[moduleKey].filter(({ only }) => !only || only === (activeTab === 'upload' ? 'create' : 'edit'))}
+                formData={formData}
+                setFormData={setFormData}
+              />
             )}
 
             {/* Submit Bar */}

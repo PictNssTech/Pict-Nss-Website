@@ -13,7 +13,9 @@ const authRateLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// Counts only failed requests, so normal work in the admin panel is never blocked
 const apiRateLimiter = rateLimit({
+  skipSuccessfulRequests: true,
   windowMs: env.RATE_LIMIT_WINDOW_MS,
   max: env.RATE_LIMIT_MAX,
   message: {

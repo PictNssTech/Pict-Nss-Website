@@ -5,7 +5,8 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 // Secrets have no fallback: a default committed to the code would be public.
 const required = (name) => {
-  if (!process.env[name]) {
+  // <...> is a placeholder copied from .env.example
+  if (!process.env[name] || /^<.*>$/.test(process.env[name])) {
     throw new Error(`${name} is not set. Copy backend/.env.example to backend/.env and fill it in.`);
   }
   return process.env[name];
@@ -36,6 +37,8 @@ module.exports = {
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
+  UPLOADS_DIR: process.env.UPLOADS_DIR || path.join(__dirname, '../../uploads'),
+  LOG_REQUESTS: process.env.LOG_REQUESTS !== 'false',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
   RATE_LIMIT_WINDOW_MS: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
   RATE_LIMIT_MAX: Number(process.env.RATE_LIMIT_MAX) || 100

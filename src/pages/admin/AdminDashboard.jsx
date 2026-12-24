@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getAdminAuth, adminLogout, fetchAdminProfile } from './adminStore';
 import { isLiveModule } from './moduleApi';
 import ModuleWorkspace from './components/ModuleWorkspace';
+import AuditLog from './components/AuditLog';
 
 // 5 Modules as specified in user requirements and architecture diagram
 const MODULES = [
@@ -77,6 +78,17 @@ const MODULES = [
   }
   */
 ];
+
+// Shown to super admins only
+const AUDIT_LOG = {
+  key: 'audit',
+  name: 'Activity Log',
+  icon: (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  )
+};
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -230,7 +242,7 @@ const AdminDashboard = () => {
                 Administration Modules
               </p>
               <nav className="space-y-1.5">
-                {MODULES.map((mod) => {
+                {(adminUser.role === 'super_admin' ? [...MODULES, AUDIT_LOG] : MODULES).map((mod) => {
                   const isActive = currentModule.key === mod.key;
                   return (
                     <button
@@ -257,7 +269,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Quick Guide Card */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-50 border border-primary/40 text-xs text-secondary space-y-1.5">
+            {currentModule !== AUDIT_LOG && <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-50 border border-primary/40 text-xs text-secondary space-y-1.5">
               <div className="font-bold flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${isLiveModule(currentModule.key) ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                 <span>{isLiveModule(currentModule.key) ? 'Live on the website' : 'Preview Mode'}</span>
@@ -267,7 +279,7 @@ const AdminDashboard = () => {
                   ? 'Changes here are saved to the database and shown on the website.'
                   : 'Changes here are saved only in this browser. They are not on the website yet.'}
               </p>
-            </div>
+            </div>}
           </div>
 
           {/* Sidebar Footer */}
@@ -300,12 +312,16 @@ const AdminDashboard = () => {
         {/* Content Area */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="max-w-6xl mx-auto">
-            <ModuleWorkspace
-              key={currentModule.key}
-              moduleKey={currentModule.key}
-              moduleTitle={currentModule.name}
-              moduleDescription={currentModule.description}
-            />
+            {currentModule === AUDIT_LOG ? (
+              <AuditLog />
+            ) : (
+              <ModuleWorkspace
+                key={currentModule.key}
+                moduleKey={currentModule.key}
+                moduleTitle={currentModule.name}
+                moduleDescription={currentModule.description}
+              />
+            )}
           </div>
         </main>
       </div>
