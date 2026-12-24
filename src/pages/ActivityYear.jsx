@@ -7,15 +7,21 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ActivityCard from '../components/ActivityCard';
-import { getActivitiesByYear, getActivityYears } from '../data/activities';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { fetchActivitiesByYear, fetchActivityYears } from '../services/activities';
+
+const loadYear = (year) => Promise.all([fetchActivitiesByYear(year), fetchActivityYears()]);
 
 const ActivityYear = () => {
   const { year } = useParams();
   
-  // Fetch activities for the selected year
-  const activities = getActivitiesByYear(year);
-  const allYears = getActivityYears();
-  
+  const { loading, error, data } = useAsync(loadYear, year);
+
+  if (loading || error) return <PageStatus error={error} />;
+
+  const [activities, allYears] = data;
+
   // Check if year exists in data
   const yearExists = allYears.includes(parseInt(year));
 

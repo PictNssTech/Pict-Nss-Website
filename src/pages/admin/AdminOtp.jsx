@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { verifyAdminOtp, resendAdminOtp } from './adminStore';
+import { useNavigate, Link } from 'react-router-dom';
+import { getPendingOtp, verifyAdminOtp, resendAdminOtp } from './adminStore';
 
 const AdminOtp = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { tempAuthId, email, demoOtp: initialDemoOtp } = location.state || {};
+  const [pending, setPending] = useState(getPendingOtp);
+  const { email, demoOtp } = pending || {};
 
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [demoOtp, setDemoOtp] = useState(initialDemoOtp || '123456');
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
@@ -19,10 +18,10 @@ const AdminOtp = () => {
 
   // Redirect if arrived without an active session
   useEffect(() => {
-    if (!tempAuthId && !sessionStorage.getItem('pict_nss_admin_otp_pending')) {
+    if (!pending) {
       navigate('/admin/login', { replace: true });
     }
-  }, [tempAuthId, navigate]);
+  }, [pending, navigate]);
 
   // Countdown timer
   useEffect(() => {
@@ -89,7 +88,7 @@ const AdminOtp = () => {
     setError('');
 
     try {
-      await verifyAdminOtp(tempAuthId, fullOtp);
+      await verifyAdminOtp(fullOtp);
       navigate('/admin/dashboard', { replace: true });
     } catch (err) {
       setError(err.message || 'OTP verification failed.');
@@ -103,8 +102,7 @@ const AdminOtp = () => {
     setError('');
     setResendSuccess(false);
     try {
-      const res = await resendAdminOtp();
-      setDemoOtp(res.demoOtp);
+      setPending(await resendAdminOtp());
       setTimeLeft(300);
       setDigits(['', '', '', '', '', '']);
       setResendSuccess(true);
@@ -220,7 +218,7 @@ const AdminOtp = () => {
           {demoOtp && (
             <div className="mt-6 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-center">
               <p className="text-[11px] text-white/50 mb-1">
-                Development Preview Code (simulate email inbox):
+                Development only: email is not set up, so the code is shown here
               </p>
               <div className="flex items-center justify-center gap-2">
                 <span className="font-mono text-sm tracking-widest text-primary font-bold">{demoOtp}</span>

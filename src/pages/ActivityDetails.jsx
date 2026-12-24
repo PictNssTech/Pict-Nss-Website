@@ -6,7 +6,9 @@
 
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getActivityById } from '../data/activities';
+import { fetchActivity } from '../services/activities';
+import useAsync from '../hooks/useAsync';
+import PageStatus from '../components/PageStatus';
 import Lightbox from '../components/Lightbox';
 
 const ActivityDetails = () => {
@@ -17,8 +19,9 @@ const ActivityDetails = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
-  // Fetch activity data by ID
-  const activity = getActivityById(id);
+  const { loading, error, data: activity } = useAsync(fetchActivity, id);
+
+  if (loading || error) return <PageStatus error={error} />;
 
   // Handle case where activity is not found
   if (!activity) {
@@ -124,7 +127,7 @@ const ActivityDetails = () => {
               )}
               
               {/* Volunteers */}
-              {activity.volunteers && (
+              {Boolean(activity.volunteers) && (
                 <div className="flex items-center">
                   <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
@@ -226,7 +229,7 @@ const ActivityDetails = () => {
                 </div>
                 
                 {/* Volunteers */}
-                {activity.volunteers && (
+                {Boolean(activity.volunteers) && (
                   <div className="flex items-center justify-between p-3 bg-softGrey rounded-xl">
                     <span className="text-gray-600">Volunteers</span>
                     <span className="font-semibold text-secondary">{activity.volunteers}</span>

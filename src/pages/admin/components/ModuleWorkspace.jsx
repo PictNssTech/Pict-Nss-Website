@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
-  getModuleItems,
-  createModuleItem,
-  updateModuleItem,
-  deleteModuleItemById,
   deleteModuleItemsByIds,
   deleteModuleItemsBySection,
-  deleteModuleItemByTitleAndDate,
   resetModuleData,
   archiveBatchToAlumni
 } from '../adminStore';
+import { loadItems, createItem, updateItem, deleteItem, deleteItemByTitleDate } from '../moduleApi';
 import DeleteModal from './DeleteModal';
+import ActivityFormFields from './ActivityFormFields';
 // import SectionLayoutDesigner from './SectionLayoutDesigner'; // Kept commented locally for future reference
 
 const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   // State
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [activeTab, setActiveTab] = useState('read'); // 'read' | 'upload' | 'edit'
   const [selectedYear, setSelectedYear] = useState('ALL');
   const [selectedSection, setSelectedSection] = useState('ALL'); // For team module
@@ -44,9 +43,17 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
     setSelectedIds([]);
   }, [moduleKey]);
 
-  const loadData = () => {
-    const list = getModuleItems(moduleKey);
-    setItems(list);
+  // The dashboard remounts this component for each module, so a late answer
+  // can never land in the wrong one.
+  const loadData = async () => {
+    try {
+      setItems(await loadItems(moduleKey));
+      setLoadError('');
+    } catch (err) {
+      setLoadError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const toggleSelectItem = (id) => {
@@ -160,6 +167,8 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
         email: '',
         ...prefill, // override defaults with any pre-fill from Layout Designer
       });
+    } else if (moduleKey === 'activities') {
+      setFormData({ year: new Date().getFullYear() });
     } else {
       setFormData({
         year: new Date().getFullYear(),
@@ -192,6 +201,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setFormLoading(true);
+    const rememberUploads = (images) => setFormData((prev) => ({ ...prev, ...images }));
 
     try {
       const processed = { ...formData };
@@ -214,14 +224,14 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
       }
 
       if (activeTab === 'upload') {
-        const created = createModuleItem(moduleKey, processed);
+        const created = await createItem(moduleKey, processed, rememberUploads);
         showToast(`Successfully added "${created.name || created.title || 'Record'}"!`);
       } else {
-        const updated = updateModuleItem(moduleKey, editingItem.id, processed);
+        const updated = await updateItem(moduleKey, editingItem.id, processed, rememberUploads);
         showToast(`Successfully updated "${updated.name || updated.title || 'Record'}"!`);
       }
 
-      loadData();
+      await loadData();
       setActiveTab('read');
       setEditingItem(null);
     } catch (err) {
@@ -234,8 +244,8 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   // Delete Actions
   const handleConfirmDeleteById = async (id) => {
     try {
-      deleteModuleItemById(moduleKey, id);
-      loadData();
+      await deleteItem(moduleKey, id);
+      await loadData();
       showToast(`Record ${id} was deleted successfully.`);
     } catch (err) {
       showToast(err.message, 'error');
@@ -244,9 +254,9 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
   };
 
   const handleConfirmDeleteByTitleDate = async (title, date, force) => {
-    const res = deleteModuleItemByTitleAndDate(moduleKey, title, date, force);
+    const res = await deleteItemByTitleDate(moduleKey, title, date, force);
     if (!res.conflict) {
-      loadData();
+      await loadData();
       showToast(`Deleted ${res.deletedCount} record(s) matching "${title}".`);
     }
     return res;
@@ -480,7 +490,21 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
           </div>
 
           {/* Records Grid */}
-          {filteredItems.length === 0 ? (
+          {loading ? (
+            <p role="status" className="p-12 text-center text-sm text-gray-500">Loading...</p>
+          ) : loadError ? (
+            <div role="alert" className="bg-white rounded-3xl p-12 text-center border border-red-100 shadow-sm">
+              <h3 className="text-base font-bold text-gray-800">Could not load the records</h3>
+              <p className="text-gray-500 text-xs mt-1">{loadError}</p>
+              <button
+                type="button"
+                onClick={loadData}
+                className="mt-4 px-4 py-2 bg-secondary text-white text-xs font-bold rounded-xl shadow hover:bg-secondary/90 transition-all"
+              >
+                Try again
+              </button>
+            </div>
+          ) : filteredItems.length === 0 ? (
             <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
               <div className="w-14 h-14 mx-auto bg-gray-100 rounded-full flex items-center justify-center text-gray-400 mb-3">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1107,6 +1131,8 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                   />
                 </div>
               </>
+            ) : moduleKey === 'activities' ? (
+              <ActivityFormFields formData={formData} setFormData={setFormData} />
             ) : (
               <>
                 {/* Title */}
@@ -1158,36 +1184,6 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                 </div>
 
                 {/* Module-Specific Fields */}
-                {moduleKey === 'activities' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Location
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. PICT Campus, Pune"
-                        value={formData.location || ''}
-                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Volunteer Count
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        placeholder="e.g. 40"
-                        value={formData.volunteers || ''}
-                        onChange={(e) => setFormData({ ...formData, volunteers: Number(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
                 {moduleKey === 'schoolteaching' && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -1371,7 +1367,7 @@ const ModuleWorkspace = ({ moduleKey, moduleTitle, moduleDescription }) => {
                 )}
 
                 {/* Gallery URLs (Multiple images support) */}
-                {(moduleKey === 'activities' || moduleKey === 'camps' || moduleKey === 'schoolteaching') && (
+                {(moduleKey === 'camps' || moduleKey === 'schoolteaching') && (
                   <div>
                     <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Event Gallery Images (one Cloudinary URL per line)

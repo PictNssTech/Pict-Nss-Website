@@ -1,9 +1,10 @@
 /**
  * adminStore.js - Frontend State & Data Service for PICT NSS Admin Portal
- * Handles simulated authentication, OTP sessions, and local CRUD state
- * before full backend endpoints are connected.
+ * Login and OTP use the backend API. Activities are saved through
+ * moduleApi.js; the other modules are still kept in this browser's localStorage.
  */
 
+import { request } from '../../services/api';
 import { activities as initialActivities } from '../../data/activities';
 import { camps as initialCamps } from '../../data/camps';
 import { teachingSessions as initialTeaching } from '../../data/schoolteaching';
@@ -15,17 +16,15 @@ const AUTH_STORAGE_KEY = 'pict_nss_admin_auth';
 const OTP_STORAGE_KEY = 'pict_nss_admin_otp_pending';
 const DATA_STORAGE_PREFIX = 'pict_nss_data_';
 
-// Default allowed admin accounts
-export const ALLOWED_ADMINS = [
-  'admin@pictnss.com',
-  'nss@pict.edu',
-  'editor@pictnss.com'
-];
-
 // Maximum session lifetime: 4 hours
 const MAX_SESSION_DURATION_MS = 4 * 60 * 60 * 1000;
 
 // --- AUTHENTICATION HELPERS ---
+
+const clearAuth = () => {
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+  sessionStorage.removeItem(OTP_STORAGE_KEY);
+};
 
 export const getAdminAuth = () => {
   try {
@@ -33,130 +32,101 @@ export const getAdminAuth = () => {
     if (!raw) return null;
 
     const auth = JSON.parse(raw);
+    const age = Date.now() - new Date(auth.loggedInAt).getTime();
 
-    // Validate session timestamp against max lifetime
-    if (!auth.loggedInAt || Date.now() - new Date(auth.loggedInAt).getTime() > MAX_SESSION_DURATION_MS) {
-      console.warn('Admin session expired. Logging out.');
-      adminLogout();
+    if (!auth.accessToken || !(age <= MAX_SESSION_DURATION_MS)) {
+      clearAuth();
       return null;
     }
-
     return auth;
   } catch (err) {
-    console.error('Failed to read admin auth:', err);
-    adminLogout();
+    clearAuth();
     return null;
   }
 };
 
-export const initiateAdminLogin = async (email, password) => {
-  // Simulate server response delay
-  await new Promise((resolve) => setTimeout(resolve, 400));
-
-  const cleanEmail = (email || '').trim().toLowerCase();
-  
-  if (!cleanEmail) {
-    throw new Error('Please enter an admin email address.');
+// Refresh tokens work only once, so simultaneous callers share one refresh
+let refreshInFlight = null;
+const refreshSession = () => {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const auth = getAdminAuth();
+      if (!auth) throw new Error('Session expired. Please sign in again.');
+      const tokens = await request('/admin/auth/refresh', {
+        method: 'POST',
+        body: { refreshToken: auth.refreshToken }
+      });
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...auth, ...tokens }));
+      return tokens.accessToken;
+    })().finally(() => {
+      refreshInFlight = null;
+    });
   }
-
-  // Security: Enforce authorized admin emails only
-  const isAllowed = ALLOWED_ADMINS.some((admin) => admin.toLowerCase() === cleanEmail);
-  if (!isAllowed) {
-    throw new Error('Unauthorized account. Only designated PICT NSS administrative emails are permitted.');
-  }
-
-  if (!password || password.length < 6) {
-    throw new Error('Password must be at least 6 characters.');
-  }
-
-  // Generate a mock 6-digit OTP (and record demo OTP for easy developer testing)
-  const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-  const tempAuthId = 'temp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
-
-  const otpSession = {
-    tempAuthId,
-    email: cleanEmail,
-    otp: otpCode, // in real backend this is hashed & sent via Nodemailer
-    expiresAt: Date.now() + 5 * 60 * 1000, // 5 minutes
-    attempts: 0
-  };
-
-  sessionStorage.setItem(OTP_STORAGE_KEY, JSON.stringify(otpSession));
-
-  return {
-    success: true,
-    tempAuthId,
-    email: cleanEmail,
-    demoOtp: otpCode // For local preview convenience
-  };
+  return refreshInFlight;
 };
 
-export const verifyAdminOtp = async (tempAuthId, enteredOtp) => {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  const raw = sessionStorage.getItem(OTP_STORAGE_KEY);
-  if (!raw) {
-    throw new Error('No active OTP session found. Please sign in again.');
+// Calls a protected endpoint, renewing the access token once if it has expired
+export const adminRequest = async (path, options = {}) => {
+  try {
+    return await request(path, { ...options, token: getAdminAuth()?.accessToken });
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    const token = await refreshSession();
+    return request(path, { ...options, token });
   }
+};
 
-  const session = JSON.parse(raw);
+// Confirms with the server that the stored session is genuine
+export const fetchAdminProfile = () => adminRequest('/admin/auth/me');
 
-  if (Date.now() > session.expiresAt) {
-    sessionStorage.removeItem(OTP_STORAGE_KEY);
-    throw new Error('OTP has expired. Please request a new code.');
+const savePendingOtp = ({ tempAuthId, email, demoOtp }) => {
+  const pending = { tempAuthId, email, demoOtp };
+  sessionStorage.setItem(OTP_STORAGE_KEY, JSON.stringify(pending));
+  return pending;
+};
+
+export const getPendingOtp = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(OTP_STORAGE_KEY));
+  } catch (err) {
+    return null;
   }
+};
 
-  // Accept generated OTP or universal testing master code 123456
-  const isValid = enteredOtp === session.otp || enteredOtp === '123456';
+export const initiateAdminLogin = async (email, password) =>
+  savePendingOtp(await request('/admin/auth/login', { method: 'POST', body: { email, password } }));
 
-  if (!isValid) {
-    session.attempts = (session.attempts || 0) + 1;
-    if (session.attempts >= 5) {
-      sessionStorage.removeItem(OTP_STORAGE_KEY);
-      throw new Error('Maximum attempts exceeded. Please login again.');
-    }
-    sessionStorage.setItem(OTP_STORAGE_KEY, JSON.stringify(session));
-    throw new Error(`Invalid OTP. (${5 - session.attempts} attempts remaining)`);
-  }
+export const verifyAdminOtp = async (otp) => {
+  const pending = getPendingOtp();
+  if (!pending) throw new Error('No active login found. Please sign in again.');
 
-  // Success: persist authenticated token
-  const authPayload = {
-    email: session.email,
-    name: session.email.split('@')[0].toUpperCase(),
-    role: session.email.includes('editor') ? 'editor' : 'super_admin',
-    token: 'jwt_mock_' + Date.now(),
-    loggedInAt: new Date().toISOString()
-  };
+  const { admin, accessToken, refreshToken } = await request('/admin/auth/verify-otp', {
+    method: 'POST',
+    body: { tempAuthId: pending.tempAuthId, otp }
+  });
 
-  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authPayload));
+  localStorage.setItem(
+    AUTH_STORAGE_KEY,
+    JSON.stringify({ ...admin, accessToken, refreshToken, loggedInAt: new Date().toISOString() })
+  );
   sessionStorage.removeItem(OTP_STORAGE_KEY);
-
-  return {
-    success: true,
-    admin: authPayload
-  };
 };
 
 export const resendAdminOtp = async () => {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const raw = sessionStorage.getItem(OTP_STORAGE_KEY);
-  if (!raw) throw new Error('Session expired. Please start login again.');
-
-  const session = JSON.parse(raw);
-  const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
-  session.otp = newOtp;
-  session.expiresAt = Date.now() + 5 * 60 * 1000;
-  sessionStorage.setItem(OTP_STORAGE_KEY, JSON.stringify(session));
-
-  return {
-    success: true,
-    demoOtp: newOtp
-  };
+  const pending = getPendingOtp();
+  if (!pending) throw new Error('No active login found. Please sign in again.');
+  return savePendingOtp(
+    await request('/admin/auth/resend-otp', { method: 'POST', body: { tempAuthId: pending.tempAuthId } })
+  );
 };
 
 export const adminLogout = () => {
-  localStorage.removeItem(AUTH_STORAGE_KEY);
-  sessionStorage.removeItem(OTP_STORAGE_KEY);
+  const refreshToken = getAdminAuth()?.refreshToken;
+  clearAuth();
+  if (refreshToken) {
+    // The browser is signed out either way; this also revokes the session on the server
+    request('/admin/auth/logout', { method: 'POST', body: { refreshToken } }).catch(() => {});
+  }
 };
 
 // --- DATA CRUD STORE (6 MODULES) ---

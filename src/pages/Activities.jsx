@@ -6,12 +6,15 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getActivityYears } from '../data/activities';
-
-// Get available years from data
-const years = getActivityYears();
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { fetchActivityYears } from '../services/activities';
 
 const Activities = () => {
+  const { loading, error, data: years } = useAsync(fetchActivityYears);
+
+  if (loading || error) return <PageStatus error={error} />;
+
   return (
     <div className="min-h-screen bg-softGrey pt-20 pb-16">
       {/* Page Header */}

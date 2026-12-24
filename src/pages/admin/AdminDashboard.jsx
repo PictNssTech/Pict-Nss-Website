@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { getAdminAuth, adminLogout } from './adminStore';
+import { getAdminAuth, adminLogout, fetchAdminProfile } from './adminStore';
+import { isLiveModule } from './moduleApi';
 import ModuleWorkspace from './components/ModuleWorkspace';
 
 // 5 Modules as specified in user requirements and architecture diagram
@@ -81,16 +82,33 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [currentModule, setCurrentModule] = useState(MODULES[0]);
   const [adminUser, setAdminUser] = useState(null);
+  const [sessionError, setSessionError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Check authentication
   useEffect(() => {
-    const user = getAdminAuth();
-    if (!user) {
+    let cancelled = false;
+    if (!getAdminAuth()) {
       navigate('/admin/login', { replace: true });
-    } else {
-      setAdminUser(user);
+      return undefined;
     }
+    // Show the dashboard only after the server confirms the session
+    fetchAdminProfile()
+      .then((user) => {
+        if (!cancelled) setAdminUser(user);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 401 || !getAdminAuth()) {
+          adminLogout();
+          navigate('/admin/login', { replace: true });
+        } else {
+          setSessionError(err.message);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [navigate]);
 
   const handleLogout = () => {
@@ -98,7 +116,22 @@ const AdminDashboard = () => {
     navigate('/admin/login');
   };
 
-  if (!adminUser) return null;
+  if (!adminUser) {
+    return (
+      <div className="min-h-screen bg-[#f4f6fa] flex flex-col items-center justify-center gap-4 text-sm text-gray-600">
+        <p role="status">{sessionError || 'Checking your session...'}</p>
+        {sessionError && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-xl bg-secondary text-white font-semibold"
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f4f6fa] flex flex-col font-sans">
@@ -226,11 +259,13 @@ const AdminDashboard = () => {
             {/* Quick Guide Card */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-50 border border-primary/40 text-xs text-secondary space-y-1.5">
               <div className="font-bold flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Active Database Session</span>
+                <span className={`w-2 h-2 rounded-full ${isLiveModule(currentModule.key) ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                <span>{isLiveModule(currentModule.key) ? 'Live on the website' : 'Preview Mode'}</span>
               </div>
               <p className="text-[11px] text-gray-600 leading-relaxed">
-                Uploads & changes made here immediately sync to the website.
+                {isLiveModule(currentModule.key)
+                  ? 'Changes here are saved to the database and shown on the website.'
+                  : 'Changes here are saved only in this browser. They are not on the website yet.'}
               </p>
             </div>
           </div>

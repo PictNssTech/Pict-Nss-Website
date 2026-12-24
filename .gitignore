@@ -4,8 +4,8 @@ temp.js
 extract.js
 comment_output.txt
 
-# Local experimental admin features & backend (to be committed in next phase)
+# Local experimental admin features
 src/pages/admin/components/SectionLayoutDesigner.jsx
-backend/
 .env.local
-.env
+.env
+backend/uploads/

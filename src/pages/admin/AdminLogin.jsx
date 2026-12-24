@@ -24,15 +24,8 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const res = await initiateAdminLogin(email, password);
-      // Navigate to OTP verification with temp session
-      navigate('/admin/verify-otp', {
-        state: {
-          tempAuthId: res.tempAuthId,
-          email: res.email,
-          demoOtp: res.demoOtp
-        }
-      });
+      await initiateAdminLogin(email, password);
+      navigate('/admin/verify-otp');
     } catch (err) {
       setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
@@ -172,11 +165,6 @@ const AdminLogin = () => {
               <span>Back to PICT NSS Main Website</span>
             </Link>
           </div>
-        </div>
-
-        {/* Demo Hint */}
-        <div className="mt-6 text-center text-xs text-white/40">
-          Tip: You can use <span className="text-primary font-mono">admin@pictnss.com</span> with any 6+ char password.
         </div>
       </div>
     </div>
