@@ -7,6 +7,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Carousel from '../components/Carousel';
+import useAsync from '../hooks/useAsync';
+import { fetchRecentActivities } from '../services/content';
 import { latestBlogs } from '../data/blogs';
 
 // Highlight data
@@ -60,29 +62,9 @@ const highlights = [
   },
 ];
 
-// Recent activities preview
-const recentActivities = [
-  {
-    id: "2025_taljai_shramadan",
-    title: "Tree Plantation Drive",
-    date: "February 2025",
-    image: "/corosal/treeplantation.jpg",
-  },
-  {
-    id: "2025_blood_donation",
-    title: "Blood Donation Camp",
-    date: "March 2025",
-    image: "/corosal/blood donation.jpg",
-  },
-  {
-    id: "2025_cleanliness_drive",
-    title: "Swachh Bharat Abhiyan",
-    date: "October 2025",
-    image: "/corosal/cleanliness drive.jpg",
-  },
-];
-
 const Home = () => {
+  const { data: recentActivities = [] } = useAsync(fetchRecentActivities);
+
   return (
     <div className="min-h-screen">
       {/* Hero Carousel Section */}
@@ -269,17 +251,17 @@ const Home = () => {
 
           {/* Activity Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recentActivities.map((activity, index) => (
+            {recentActivities.map((activity) => (
               <Link
                 key={activity.id}
-                to={`/activities/2025/${activity.id}`}
+                to={`/activities/${activity.year}/${activity.id}`}
                 className="group relative overflow-hidden rounded-2xl shadow-card 
                   hover:shadow-card-hover transition-all duration-300"
               >
                 {/* Image */}
                 <div className="aspect-[4/3] overflow-hidden">
                   <img
-                    src={activity.image}
+                    src={activity.thumbnail}
                     alt={activity.title}
                     className="w-full h-full object-cover transform group-hover:scale-110 
                       transition-transform duration-500"

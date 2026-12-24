@@ -5,12 +5,18 @@
  */
 
 import React, { useState } from 'react';
-import { magazines } from '../data/magazine';
 import MagazineViewer from '../components/MagazineViewer';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { fetchMagazines } from '../services/content';
+
+const LINK_CLASS = 'text-secondary text-sm font-semibold hover:underline';
 
 const Magazine = () => {
   const [selectedMagazine, setSelectedMagazine] = useState(null);
-  const [hoveredCard, setHoveredCard] = useState(null);
+  const { loading, error, data: magazines } = useAsync(fetchMagazines);
+
+  if (loading || error) return <PageStatus error={error} />;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-softGrey via-white to-primary/20 pt-28 pb-20">
@@ -43,8 +49,52 @@ const Magazine = () => {
         </div>
       </div>
 
-      {/* Coming Soon Section */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      {magazines.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          {magazines.map((magazine) => {
+            const hasPages = magazine.pages.length > 0;
+            const cover = (
+              <>
+                <div className="aspect-[3/4] overflow-hidden rounded-xl shadow-lg" style={{ background: magazine.accentColor }}>
+                  {magazine.coverImage ? (
+                    <img src={magazine.coverImage} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  ) : (
+                    <span className="h-full flex items-center justify-center text-white text-5xl font-bold">{magazine.year}</span>
+                  )}
+                </div>
+                <h2 className="mt-4 text-xl font-bold text-textDark group-hover:text-secondary">{magazine.title}</h2>
+              </>
+            );
+            return (
+              <div key={magazine.id} className="bg-white rounded-2xl p-5 shadow-card border-b-4" style={{ borderColor: magazine.secondaryAccent }}>
+                {hasPages ? (
+                  <button type="button" onClick={() => setSelectedMagazine(magazine)} className="group w-full text-left">{cover}</button>
+                ) : (
+                  <a href={magazine.pdfUrl} target="_blank" rel="noopener noreferrer" className="group block">{cover}</a>
+                )}
+                {magazine.subtitle && <p className="text-secondary text-sm">{magazine.subtitle}</p>}
+                <p className="text-gray-500 text-xs mt-1">{magazine.publishDate}</p>
+                {magazine.description && <p className="text-gray-600 text-sm mt-2 line-clamp-3">{magazine.description}</p>}
+                <div className="mt-3 flex gap-4">
+                  {hasPages && (
+                    <button type="button" onClick={() => setSelectedMagazine(magazine)} className={LINK_CLASS}>Read online</button>
+                  )}
+                  {magazine.pdfUrl && (
+                    <a href={magazine.pdfUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>Open PDF</a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {selectedMagazine && (
+        <MagazineViewer magazine={selectedMagazine} onClose={() => setSelectedMagazine(null)} />
+      )}
+
+      {/* Shown until the first magazine is published */}
+      {magazines.length === 0 && <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 border border-gray-100 text-center animate-fadeIn">
           {/* Icon */}
           <div className="w-20 h-20 bg-gradient-to-br from-secondary to-[#3d40a8] 
@@ -74,43 +124,7 @@ const Magazine = () => {
             📖 Check back soon for our complete magazine archive
           </p>
         </div>
-      </div>
-
-      {/* ===== ORIGINAL CONTENT — COMMENTED OUT FOR FUTURE USE ===== */}
-      {/*
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 lg:gap-8">
-          {magazines.map((magazine, index) => (
-            <div
-              key={magazine.id}
-              className="animate-fadeIn"
-              style={{ animationDelay: `${index * 100}ms` }}
-              onMouseEnter={() => setHoveredCard(magazine.id)}
-              onMouseLeave={() => setHoveredCard(null)}
-            >
-              <button
-                onClick={() => setSelectedMagazine(magazine)}
-                className="relative w-full group cursor-pointer"
-                style={{ perspective: '1000px' }}
-              >
-                ... Magazine card content ...
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 md:mt-20">
-        ... Archive Info section ...
-      </div>
-
-      {selectedMagazine && (
-        <MagazineViewer 
-          magazine={selectedMagazine} 
-          onClose={() => setSelectedMagazine(null)} 
-        />
-      )}
-      */}
+      </div>}
 
       {/* Custom CSS for animations */}
       <style jsx>{`

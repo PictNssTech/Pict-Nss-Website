@@ -4,20 +4,22 @@
  * Features filtering by year and learning outcome highlights
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getTeachingSessionsByYear, getTeachingYears } from '../data/schoolteaching';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { teachingReader } from '../services/content';
+
+const loadSessions = async (year) => (year ? teachingReader.fetchByYear(year) : []);
 
 const SchoolTeaching = () => {
-  // Get available years, default to the latest
-  const years = getTeachingYears();
-  const [activeYear, setActiveYear] = useState(years[0] || 2026);
-  const [sessions, setSessions] = useState([]);
+  const { loading, error, data: years = [] } = useAsync(teachingReader.fetchYears);
+  const [chosenYear, setChosenYear] = useState(null);
+  // Show the latest year until one is chosen
+  const activeYear = chosenYear || years[0];
+  const { loading: sessionsLoading, error: sessionsError, data: sessions = [] } = useAsync(loadSessions, activeYear);
 
-  // Update sessions when year changes
-  useEffect(() => {
-    setSessions(getTeachingSessionsByYear(activeYear));
-  }, [activeYear]);
+  if (loading || error) return <PageStatus error={error} />;
 
   return (
     <div className="min-h-screen bg-softGrey pt-20 pb-16">
@@ -78,7 +80,7 @@ const SchoolTeaching = () => {
             {years.map((year) => (
               <button
                 key={year}
-                onClick={() => setActiveYear(year)}
+                onClick={() => setChosenYear(year)}
                 className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 transform hover:-translate-y-0.5
                   ${activeYear === year
                     ? 'bg-secondary text-white shadow-lg shadow-secondary/30'
@@ -92,7 +94,11 @@ const SchoolTeaching = () => {
         </div>
 
         {/* --- Sessions Grid --- */}
-        {sessions.length > 0 ? (
+        {sessionsLoading ? (
+          <p role="status" className="py-20 text-center text-gray-600">Loading...</p>
+        ) : sessionsError ? (
+          <p role="alert" className="py-20 text-center text-gray-600">{sessionsError.message}</p>
+        ) : sessions.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {sessions.map((session, index) => (
               <div
@@ -133,12 +139,16 @@ const SchoolTeaching = () => {
                 <div className="p-6 flex-1 flex flex-col">
                   {/* Tags */}
                   <div className="flex flex-wrap gap-2 mb-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
-                      {session.subject}
-                    </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-purple-50 text-purple-700">
-                      Class: {session.targetClass}
-                    </span>
+                    {session.subject && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
+                        {session.subject}
+                      </span>
+                    )}
+                    {session.targetClass && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-purple-50 text-purple-700">
+                        Class: {session.targetClass}
+                      </span>
+                    )}
                   </div>
 
                   <Link to={`/schoolteaching/${session.id}`}>
@@ -152,7 +162,7 @@ const SchoolTeaching = () => {
                   </p>
 
                   {/* Learning Outcome Box */}
-                  <div className="bg-green-50 rounded-xl p-4 mb-4 border border-green-100">
+                  {session.learningOutcome && <div className="bg-green-50 rounded-xl p-4 mb-4 border border-green-100">
                     <div className="flex items-start gap-2">
                       <svg className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -164,7 +174,7 @@ const SchoolTeaching = () => {
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </div>}
 
                   {/* Footer Info */}
                   <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
@@ -172,7 +182,7 @@ const SchoolTeaching = () => {
                       <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
-                      {session.volunteers} Volunteers
+                      {session.volunteers ?? '-'} Volunteers
                     </div>
 
                     <Link
@@ -197,7 +207,7 @@ const SchoolTeaching = () => {
               </svg>
             </div>
             <h3 className="text-xl font-bold text-gray-800 mb-2">No Sessions Recorded</h3>
-            <p className="text-gray-500">We don't have teaching records for {activeYear} yet.</p>
+            <p className="text-gray-500">We don't have teaching records{activeYear ? ` for ${activeYear}` : ''} yet.</p>
           </div>
         )}
       </div>

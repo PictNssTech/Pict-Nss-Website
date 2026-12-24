@@ -6,8 +6,12 @@
 
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getCampsByYear, getCampYears } from '../data/camps';
 import Lightbox from '../components/Lightbox';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { campReader } from '../services/content';
+
+const loadYear = (year) => Promise.all([campReader.fetchByYear(year), campReader.fetchYears()]);
 
 const CampYear = () => {
   const { year } = useParams();
@@ -15,9 +19,12 @@ const CampYear = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const camps = getCampsByYear(year);
-  const allYears = getCampYears();
-  const camp = camps[0];
+  const { loading, error, data } = useAsync(loadYear, year);
+
+  if (loading || error) return <PageStatus error={error} />;
+
+  const [camps, allYears] = data;
+  const [camp, ...otherCamps] = camps;
 
   const yearExists = allYears.includes(parseInt(year));
 
@@ -84,12 +91,14 @@ const CampYear = () => {
                 </svg>
                 {camp.location}
               </div>
-              <div className="flex items-center">
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                {camp.volunteers} Volunteers
-              </div>
+              {camp.volunteers > 0 && (
+                <div className="flex items-center">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {camp.volunteers} Volunteers
+                </div>
+              )}
             </div>
 
             <div className="mt-6 flex items-center space-x-2">
@@ -129,7 +138,7 @@ const CampYear = () => {
           </div>
 
           {/* Camp Stats */}
-          {camp.stats && (
+          {camp.stats && Object.values(camp.stats).some((value) => value != null) && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 animate-slide-up">
               <div className="bg-white rounded-2xl p-6 shadow-card text-center hover:shadow-card-hover transition-all duration-300">
                 <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-3">
@@ -137,7 +146,7 @@ const CampYear = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                 </div>
-                <p className="text-3xl font-bold text-secondary">{camp.stats.totalActivities}</p>
+                <p className="text-3xl font-bold text-secondary">{camp.stats.totalActivities ?? '-'}</p>
                 <p className="text-gray-500 text-sm mt-1">Activities</p>
               </div>
               <div className="bg-white rounded-2xl p-6 shadow-card text-center hover:shadow-card-hover transition-all duration-300">
@@ -146,7 +155,7 @@ const CampYear = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
-                <p className="text-3xl font-bold text-secondary">{camp.stats.totalVolunteers}</p>
+                <p className="text-3xl font-bold text-secondary">{camp.stats.totalVolunteers ?? '-'}</p>
                 <p className="text-gray-500 text-sm mt-1">Volunteers</p>
               </div>
               <div className="bg-white rounded-2xl p-6 shadow-card text-center hover:shadow-card-hover transition-all duration-300">
@@ -155,7 +164,7 @@ const CampYear = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   </svg>
                 </div>
-                <p className="text-3xl font-bold text-secondary">{camp.stats.villagesCovered}</p>
+                <p className="text-3xl font-bold text-secondary">{camp.stats.villagesCovered ?? '-'}</p>
                 <p className="text-gray-500 text-sm mt-1">Villages</p>
               </div>
               <div className="bg-white rounded-2xl p-6 shadow-card text-center hover:shadow-card-hover transition-all duration-300">
@@ -164,7 +173,7 @@ const CampYear = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <p className="text-3xl font-bold text-secondary">{camp.stats.durationDays}</p>
+                <p className="text-3xl font-bold text-secondary">{camp.stats.durationDays ?? '-'}</p>
                 <p className="text-gray-500 text-sm mt-1">Days</p>
               </div>
             </div>
@@ -346,6 +355,19 @@ const CampYear = () => {
             </div>
           )}
         </section>
+
+        {otherCamps.length > 0 && (
+          <div className="mb-12 text-center">
+            <h3 className="text-xl font-bold text-textDark mb-4">Other camps in {year}</h3>
+            <div className="flex flex-wrap justify-center gap-3">
+              {otherCamps.map((other) => (
+                <Link key={other.id} to={`/camps/${year}/${other.id}`} className="px-5 py-3 bg-white text-secondary font-semibold rounded-xl shadow-card hover:shadow-card-hover transition-all duration-200">
+                  {other.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="text-center">
           <Link to="/camps" className="inline-flex items-center px-8 py-4 bg-white text-secondary font-semibold rounded-xl shadow-card hover:shadow-card-hover transform hover:-translate-y-1 transition-all duration-200 group">

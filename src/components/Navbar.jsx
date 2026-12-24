@@ -2,12 +2,11 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Dropdown from "./Dropdown";
 import useAsync from "../hooks/useAsync";
-import { fetchActivityYears } from "../services/activities";
-
-const campYears = ["2026"];
+import { activityReader, campReader } from "../services/content";
 
 const Navbar = () => {
-  const { data: years = [] } = useAsync(fetchActivityYears);
+  const { data: years = [] } = useAsync(activityReader.fetchYears);
+  const { data: campYears = [] } = useAsync(campReader.fetchYears);
   const [activitiesOpen, setActivitiesOpen] = useState(false);
   const [campsOpen, setCampsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

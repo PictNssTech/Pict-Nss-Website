@@ -6,8 +6,10 @@
 
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getCampById } from '../data/camps';
 import Lightbox from '../components/Lightbox';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { campReader } from '../services/content';
 
 const CampDetails = () => {
   const { year, id } = useParams();
@@ -18,7 +20,9 @@ const CampDetails = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
   // Fetch camp data by ID
-  const camp = getCampById(id);
+  const { loading, error, data: camp } = useAsync(campReader.fetchOne, id);
+
+  if (loading || error) return <PageStatus error={error} />;
 
   // Handle case where camp is not found
   if (!camp) {
@@ -102,13 +106,15 @@ const CampDetails = () => {
                 </svg>
                 {camp.location}
               </div>
-              <div className="flex items-center">
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                {camp.volunteers} Volunteers
-              </div>
+              {camp.volunteers > 0 && (
+                <div className="flex items-center">
+                  <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {camp.volunteers} Volunteers
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -159,17 +165,7 @@ const CampDetails = () => {
                     {/* Activities */}
                     <div className="flex-1">
                       <h3 className="font-semibold text-textDark mb-2">{day.day}</h3>
-                      <ul className="space-y-1">
-                        {day.activities.map((activity, actIndex) => (
-                          <li key={actIndex} className="flex items-start text-gray-600 text-sm">
-                            <svg className="w-4 h-4 text-secondary mr-2 flex-shrink-0 mt-0.5" 
-                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                            {activity}
-                          </li>
-                        ))}
-                      </ul>
+                      <p className="text-gray-600 text-sm leading-relaxed">{day.summary}</p>
                     </div>
                   </div>
                 </div>

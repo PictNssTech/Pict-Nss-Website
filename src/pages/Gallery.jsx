@@ -7,24 +7,34 @@
 import React, { useState, useMemo } from 'react';
 import MasonryGallery from '../components/MasonryGallery';
 import Lightbox from '../components/Lightbox';
-import { galleryImages, getCategories } from '../data/gallery';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { fetchGallery } from '../services/content';
 
 const Gallery = () => {
-  // State for category filter
+  const { loading, error, data: galleryImages = [] } = useAsync(fetchGallery);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedYear, setSelectedYear] = useState('All');
   
   // State for lightbox
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
-  // Get all categories
-  const categories = getCategories();
+  const categories = ['All', ...new Set(galleryImages.map((img) => img.category))];
+  const years = [...new Set(galleryImages.map((img) => img.year).filter(Boolean))].sort((a, b) => b - a);
   
-  // Filter images based on selected category
-  const filteredImages = useMemo(() => {
-    if (selectedCategory === 'All') return galleryImages;
-    return galleryImages.filter(img => img.category === selectedCategory);
-  }, [selectedCategory]);
+  // MasonryGallery watches this list, so it must only change with the filters
+  const filteredImages = useMemo(
+    () =>
+      galleryImages.filter(
+        (img) =>
+          (selectedCategory === 'All' || img.category === selectedCategory) &&
+          (selectedYear === 'All' || img.year === selectedYear)
+      ),
+    [galleryImages, selectedCategory, selectedYear]
+  );
+
+  if (loading || error) return <PageStatus error={error} />;
 
   // Lightbox handlers
   const openLightbox = (index) => {
@@ -160,6 +170,22 @@ const Gallery = () => {
           </div>
         </div>
 
+        {years.length > 1 && (
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+            {['All', ...years].map((year) => (
+              <button
+                key={year}
+                onClick={() => setSelectedYear(year)}
+                aria-pressed={selectedYear === year}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200
+                  ${selectedYear === year ? 'bg-secondary text-white' : 'bg-white text-gray-600 shadow-sm hover:shadow-md'}`}
+              >
+                {year === 'All' ? 'All years' : year}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Results count */}
         <div className="mb-8 text-center">
           <p className="text-gray-500 text-sm font-medium">
@@ -167,6 +193,7 @@ const Gallery = () => {
             {selectedCategory !== 'All' && (
               <> in <span className="font-bold" style={{ color: '#4a3fba' }}>{selectedCategory}</span></>
             )}
+            {selectedYear !== 'All' && <> from <span className="font-bold text-gray-800">{selectedYear}</span></>}
           </p>
         </div>
 
@@ -187,10 +214,13 @@ const Gallery = () => {
             </div>
             <h3 className="text-xl font-semibold text-gray-800 mb-2">No Photos Found</h3>
             <p className="text-gray-600">
-              There are no photos in this category yet.
+              There are no photos for this selection yet.
             </p>
             <button
-              onClick={() => setSelectedCategory('All')}
+              onClick={() => {
+                setSelectedCategory('All');
+                setSelectedYear('All');
+              }}
               className="mt-4 px-6 py-2.5 text-white rounded-lg font-medium
                 transition-all duration-200 hover:shadow-lg transform hover:-translate-y-0.5"
               style={{ background: 'linear-gradient(135deg, #1a1a6e, #4a3fba)' }}

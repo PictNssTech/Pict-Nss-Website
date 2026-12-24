@@ -5,10 +5,8 @@
  */
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 const MagazineViewer = ({ magazine, onClose }) => {
-  const navigate = useNavigate();
   const [currentSpread, setCurrentSpread] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipDirection, setFlipDirection] = useState(null);
@@ -92,13 +90,15 @@ const MagazineViewer = ({ magazine, onClose }) => {
         return (
           <div className={`${baseClasses} flex flex-col items-center justify-center text-center 
             bg-gradient-to-br from-secondary via-[#252878] to-secondary`}>
-            <div className="mb-4 md:mb-6">
-              <img 
-                src={page.image} 
-                alt={page.title}
-                className="w-24 h-24 md:w-32 md:h-32 object-cover rounded-full border-4 border-white shadow-xl"
-              />
-            </div>
+            {page.image && (
+              <div className="mb-4 md:mb-6">
+                <img 
+                  src={page.image} 
+                  alt={page.title}
+                  className="w-24 h-24 md:w-32 md:h-32 object-cover rounded-full border-4 border-white shadow-xl"
+                />
+              </div>
+            )}
             <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">
               {page.title}
             </h1>
@@ -197,12 +197,19 @@ const MagazineViewer = ({ magazine, onClose }) => {
             <div className="grid grid-cols-2 gap-2 md:gap-4">
               {page.members?.map((member, idx) => (
                 <div key={idx} className="text-center">
-                  <img 
-                    src={member.image} 
-                    alt={member.name}
-                    className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-full mx-auto 
-                      border-2 border-secondary/30 shadow-md"
-                  />
+                  {member.image ? (
+                    <img 
+                      src={member.image} 
+                      alt={member.name}
+                      className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-full mx-auto 
+                        border-2 border-secondary/30 shadow-md"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 md:w-16 md:h-16 rounded-full mx-auto bg-secondary text-white 
+                      flex items-center justify-center text-lg font-bold shadow-md">
+                      {member.name.charAt(0)}
+                    </div>
+                  )}
                   <p className="mt-1 md:mt-2 text-xs md:text-sm font-semibold text-gray-800 truncate">
                     {member.name}
                   </p>

@@ -8,10 +8,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import PageStatus from '../components/PageStatus';
 import useAsync from '../hooks/useAsync';
-import { fetchActivityYears } from '../services/activities';
+import { activityReader } from '../services/content';
 
 const Activities = () => {
-  const { loading, error, data: years } = useAsync(fetchActivityYears);
+  const { loading, error, data: years } = useAsync(activityReader.fetchYears);
 
   if (loading || error) return <PageStatus error={error} />;
 

@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { fetchActivity } from '../services/activities';
+import { activityReader } from '../services/content';
 import useAsync from '../hooks/useAsync';
 import PageStatus from '../components/PageStatus';
 import Lightbox from '../components/Lightbox';
@@ -19,7 +19,7 @@ const ActivityDetails = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
-  const { loading, error, data: activity } = useAsync(fetchActivity, id);
+  const { loading, error, data: activity } = useAsync(activityReader.fetchOne, id);
 
   if (loading || error) return <PageStatus error={error} />;
 

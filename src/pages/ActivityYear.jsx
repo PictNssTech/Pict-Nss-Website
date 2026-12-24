@@ -9,9 +9,9 @@ import { useParams, Link } from 'react-router-dom';
 import ActivityCard from '../components/ActivityCard';
 import PageStatus from '../components/PageStatus';
 import useAsync from '../hooks/useAsync';
-import { fetchActivitiesByYear, fetchActivityYears } from '../services/activities';
+import { activityReader } from '../services/content';
 
-const loadYear = (year) => Promise.all([fetchActivitiesByYear(year), fetchActivityYears()]);
+const loadYear = (year) => Promise.all([activityReader.fetchByYear(year), activityReader.fetchYears()]);
 
 const ActivityYear = () => {
   const { year } = useParams();

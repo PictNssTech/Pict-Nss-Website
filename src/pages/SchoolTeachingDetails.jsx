@@ -6,8 +6,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getTeachingSessionById } from '../data/schoolteaching';
 import Lightbox from '../components/Lightbox';
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { teachingReader } from '../services/content';
 
 const SchoolTeachingDetails = () => {
   const { id } = useParams();
@@ -18,12 +20,14 @@ const SchoolTeachingDetails = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   // Fetch session data
-  const session = getTeachingSessionById(id);
+  const { loading, error, data: session } = useAsync(teachingReader.fetchOne, id);
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  if (loading || error) return <PageStatus error={error} />;
 
   // Handle case where session is not found
   if (!session) {
@@ -102,9 +106,11 @@ const SchoolTeachingDetails = () => {
                   {session.weekLabel}
                 </span>
               )}
-              <span className="bg-secondary/90 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-white/20">
-                {session.subject}
-              </span>
+              {session.subject && (
+                <span className="bg-secondary/90 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-white/20">
+                  {session.subject}
+                </span>
+              )}
             </div>
 
             {/* Title */}
@@ -139,7 +145,7 @@ const SchoolTeachingDetails = () => {
           <div className="lg:col-span-2">
 
             {/* Learning Outcome Card */}
-            <div className="bg-green-50 rounded-2xl p-6 border border-green-100 mb-8 animate-fade-in shadow-sm">
+            {session.learningOutcome && <div className="bg-green-50 rounded-2xl p-6 border border-green-100 mb-8 animate-fade-in shadow-sm">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,10 +159,10 @@ const SchoolTeachingDetails = () => {
                   </p>
                 </div>
               </div>
-            </div>
+            </div>}
 
             {/* NEW: Class-wise Activity Log (The Register View) */}
-            {session.classActivities && (
+            {session.classActivities?.length > 0 && (
               <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                   <svg className="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,7 +192,7 @@ const SchoolTeachingDetails = () => {
             )}
 
             {/* Main Description */}
-            <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 animate-fade-in mb-8">
+            {session.description && <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 animate-fade-in mb-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                 <svg className="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
@@ -201,7 +207,7 @@ const SchoolTeachingDetails = () => {
                   </p>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Gallery Section */}
             {galleryImages.length > 0 && (
@@ -263,17 +269,17 @@ const SchoolTeachingDetails = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                   <span className="text-gray-500 text-sm font-medium">Class Taught</span>
-                  <span className="font-bold text-gray-900 text-right">{session.targetClass}</span>
+                  <span className="font-bold text-gray-900 text-right">{session.targetClass || '-'}</span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                   <span className="text-gray-500 text-sm font-medium">Subject</span>
-                  <span className="font-bold text-gray-900 text-right">{session.subject}</span>
+                  <span className="font-bold text-gray-900 text-right">{session.subject || '-'}</span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                   <span className="text-gray-500 text-sm font-medium">Volunteers</span>
-                  <span className="font-bold text-secondary text-right">{session.volunteers}</span>
+                  <span className="font-bold text-secondary text-right">{session.volunteers ?? '-'}</span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">

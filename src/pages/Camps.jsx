@@ -6,12 +6,15 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getCampYears } from '../data/camps';
-
-// Get available years from data
-const years = getCampYears();
+import PageStatus from '../components/PageStatus';
+import useAsync from '../hooks/useAsync';
+import { campReader } from '../services/content';
 
 const Camps = () => {
+  const { loading, error, data: years } = useAsync(campReader.fetchYears);
+
+  if (loading || error) return <PageStatus error={error} />;
+
   return (
     <div className="min-h-screen bg-softGrey pt-16 pb-16">
       {/* Page Header with Nature Theme */}
