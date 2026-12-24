@@ -24,8 +24,12 @@ const verifyAdminAuth = async (req, res, next) => {
       throw new ApiError(401, 'Invalid access token.');
     }
 
-    // Attach admin to request
-    req.admin = decoded;
+    // Checked on every request, so deactivating an account works at once
+    const admin = await Admin.findById(decoded.id);
+    if (!admin?.isActive) {
+      throw new ApiError(401, 'Admin account no longer active.');
+    }
+    req.admin = { id: admin.id, email: admin.email, role: admin.role };
     next();
   } catch (error) {
     next(error);

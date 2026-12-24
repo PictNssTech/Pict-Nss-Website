@@ -34,6 +34,9 @@ test('the admin command creates, changes and deactivates accounts', async () => 
   assert.equal((await post('/refresh', { refreshToken: session.refreshToken })).status, 401);
   assert.equal((await post('/login', { email: editor, password: 'long-password-1' })).status, 401);
 
+  const current = await api.login(editor, 'long-password-2');
+  assert.equal((await api.call('GET', '/admin/activities', null, current.accessToken)).status, 200);
   assert.equal((await runAdmin(['deactivate', editor])).code, 0);
+  assert.equal((await api.call('GET', '/admin/activities', null, current.accessToken)).status, 401);
   assert.equal((await post('/login', { email: editor, password: 'long-password-2' })).status, 403);
 });

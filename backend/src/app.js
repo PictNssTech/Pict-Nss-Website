@@ -15,6 +15,8 @@ const contentModules = require('./modules');
 
 const app = express();
 
+// Without this, everyone behind a hosting proxy would share one rate limit
+app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet());
 app.use(cors({ origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()) }));
 app.use(express.json({ limit: '1mb' }));

@@ -35,7 +35,11 @@ const verifyRefreshToken = (token) => {
   return jwt.verify(token, env.JWT_REFRESH_SECRET);
 };
 
+// Only this fingerprint is stored, so a leaked database cannot be used to sign in
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
 module.exports = {
+  hashToken,
   generateAccessToken,
   generateRefreshToken,
   verifyAccessToken,

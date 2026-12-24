@@ -38,6 +38,7 @@ module.exports = {
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
   UPLOADS_DIR: process.env.UPLOADS_DIR || path.join(__dirname, '../../uploads'),
+  TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
   LOG_REQUESTS: process.env.LOG_REQUESTS !== 'false',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:3000',
   RATE_LIMIT_WINDOW_MS: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,

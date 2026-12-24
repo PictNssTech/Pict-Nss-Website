@@ -9,7 +9,8 @@ const { sendOtpEmail, isMailConfigured } = require('../../config/mailer');
 const {
   generateAccessToken,
   generateRefreshToken,
-  verifyRefreshToken
+  verifyRefreshToken,
+  hashToken
 } = require('../../services/token.service');
 
 const isAllowedEmail = (email) => env.ADMIN_ALLOWED_EMAILS.includes(email.toLowerCase());
@@ -123,7 +124,7 @@ const verifyOtp = async (req, res, next) => {
     // Save refresh token to DB
     await RefreshToken.create({
       adminId: admin._id,
-      token: refreshToken,
+      token: hashToken(refreshToken),
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     });
 
@@ -158,7 +159,7 @@ const refreshAccessToken = async (req, res, next) => {
 
     // Revoke while reading, so a refresh token can only be exchanged once
     const storedToken = await RefreshToken.findOneAndUpdate(
-      { token: refreshToken, isRevoked: false },
+      { token: hashToken(refreshToken), isRevoked: false },
       { isRevoked: true }
     );
     if (!storedToken) {
@@ -184,7 +185,7 @@ const refreshAccessToken = async (req, res, next) => {
 
     await RefreshToken.create({
       adminId: admin._id,
-      token: newRefreshToken,
+      token: hashToken(newRefreshToken),
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
     });
 
@@ -208,7 +209,7 @@ const logout = async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
     if (refreshToken) {
-      await RefreshToken.updateMany({ token: refreshToken }, { isRevoked: true });
+      await RefreshToken.updateMany({ token: hashToken(refreshToken) }, { isRevoked: true });
     }
     return res.status(200).json(new ApiResponse(200, null, 'Logged out successfully.'));
   } catch (error) {

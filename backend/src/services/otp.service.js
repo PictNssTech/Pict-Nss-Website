@@ -43,7 +43,7 @@ const verifyOtpCode = async (tempAuthId, enteredOtp) => {
   const session = await OtpSession.findOneAndUpdate(
     { tempAuthId, isVerified: false },
     { $inc: { attemptCount: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!session) {
     throw new ApiError(400, 'Invalid or expired OTP session. Please start login again.');
@@ -70,7 +70,7 @@ const verifyOtpCode = async (tempAuthId, enteredOtp) => {
   const claimed = await OtpSession.findOneAndUpdate(
     { _id: session._id, isVerified: false },
     { isVerified: true, verifiedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!claimed) {
     throw new ApiError(400, 'This code has already been used. Please start login again.');

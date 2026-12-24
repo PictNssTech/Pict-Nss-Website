@@ -53,6 +53,10 @@ A  beautiful, modern React website for the National Service Scheme (NSS) unit at
 
 ---
 
+> The admin panel and live content need the backend. See [backend/README.md](backend/README.md) for setup and deployment.
+
+---
+
 ## 📦 Prerequisites
 
 Before you begin, ensure you have the following installed on your system:
