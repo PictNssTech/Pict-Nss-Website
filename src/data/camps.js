@@ -1,8 +1,4 @@
-/**
- * Camps Data - Dummy data for NSS camps
- * Contains camp information from 2021-2026 with schedules, testimonials, and activities
- */
-
+// Bundled camps, shown only when the backend cannot be reached
 export const camps = [
   // 2026 Camp
   {
@@ -1881,16 +1877,7 @@ export const getCampById = (id) => {
   return camps.find(camp => camp.id === parseInt(id));
 };
 
-// Helper function to get activity by camp ID and activity ID
-export const getCampActivity = (campId, activityId) => {
-  const camp = getCampById(campId);
-  if (!camp || !camp.activities) return null;
-  return camp.activities.find(activity => activity.id === parseInt(activityId));
-};
-
 // Get all available years
 export const getCampYears = () => {
   return [...new Set(camps.map(c => c.year))].sort((a, b) => b - a);
 };
-
-export default camps;

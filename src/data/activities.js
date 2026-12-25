@@ -1,7 +1,4 @@
-/**
- * Activities Data - Dummy data for NSS activities
- * Contains activities from 2021-2026 with full details
- */
+// Bundled activities, shown only when the backend cannot be reached
 
 export const activities = [
   // 2026 Activities
@@ -198,7 +195,7 @@ The event saw an enthusiastic response with 230 donors coming forward from the s
     shortDescription: "Yoga sessions conducted for Warkaris on International Yoga Day during Wari.",
     description: `On 21st June 2025, on the occasion of International Yoga Day, the PICT NSS Unit organized the Nirmal Wari – Bhaktiyog Activity in collaboration with SPPU. A total of 21 NSS volunteers participated to support the Warkaris during their journey to Pandharpur.
 
-Volunteers were assigned to four Dindi locations in Bhavani Peth and Ganj Peth, where they guided Warkaris through simple yoga practices, breathing exercises, and stretching techniques to help reduce fatigue and promote well-being. The activity was conducted with discipline and respect for the spiritual atmosphere.In addition to yoga sessions, volunteers assisted in food preparation, distribution, and crowd management. The initiative promoted physical wellness among Warkaris and strengthened the values of teamwork, service, and unity among NSS volunteers, reflecting the motto, “Not Me, But You.”`,
+Volunteers were assigned to four Dindi locations in Bhavani Peth and Ganj Peth, where they guided Warkaris through simple yoga practices, breathing exercises, and stretching techniques to help reduce fatigue and promote well-being. The activity was conducted with discipline and respect for the spiritual atmosphere. In addition to yoga sessions, volunteers assisted in food preparation, distribution, and crowd management. The initiative promoted physical wellness among Warkaris and strengthened the values of teamwork, service, and unity among NSS volunteers, reflecting the motto, “Not Me, But You.”`,
     objective: "To support Warkaris during Nirmal Wari through yoga-based wellness guidance and service activities like food and crowd support.",
     outcome: "Warkaris received meaningful physical and logistical support, and volunteers strengthened teamwork, discipline, and service values.",
     date: "June 21, 2025",
@@ -326,8 +323,6 @@ The workshop successfully combined cultural tradition with environmental awarene
       "https://res.cloudinary.com/dvyqclu7y/image/upload/q_auto/f_auto/v1775593802/20250802_104703_vc80vy.jpg",
       "https://res.cloudinary.com/dvyqclu7y/image/upload/q_auto/f_auto/v1775593792/20250802_102907_kyakrt.jpeg",
       "https://res.cloudinary.com/dvyqclu7y/image/upload/q_auto/f_auto/v1775593811/20250802_105914_g0fcwg.jpeg",
-
-      ,
     ]
   },
   {
@@ -1125,5 +1120,3 @@ export const getActivityById = (id) => {
 export const getActivityYears = () => {
   return [...new Set(activities.map(a => a.year))].sort((a, b) => b - a);
 };
-
-export default activities;

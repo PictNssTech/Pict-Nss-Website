@@ -1,114 +1,54 @@
-/**
- * TeamCard Component
- * Image on top, text & icons below (no overlap)
- */
+import React from 'react';
+import Photo from './Photo';
 
-import React from "react";
+const initials = (name) =>
+  name
+    .replace(/^(Mr|Ms|Mrs|Dr|Prof)\.?\s+/i, '')
+    .split(/\s+/)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('');
 
-const TeamCard = ({ member, variant = 'default', badge }) => {
-  // Adjust dimensions based on variant
-  const cardWidth = variant === 'large' ? 'w-80' : variant === 'small' ? 'w-64' : 'w-72';
-  const imgHeight = variant === 'large' ? 'h-72' : variant === 'small' ? 'h-48' : 'h-64';
+const LINKEDIN =
+  'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z';
 
-  const displayBadge = badge || member.badge;
-
-  const getBadgeStyle = () => {
-    if (member.badgeColor === 'purple' || displayBadge?.includes('Ex-Technical Head')) {
-      return 'bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-lg border border-white/30';
-    }
-    if (member.badgeColor === 'blue' || displayBadge === 'Technical Head') {
-      return 'bg-blue-600 text-white shadow-lg border border-white/20';
-    }
-    return 'bg-slate-800 text-white shadow-lg border border-white/20';
-  };
-
-  return (
-    <div className={`bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.06)] hover:shadow-[0_12px_30px_rgb(0,0,0,0.15)] transform hover:-translate-y-2 transition-all duration-300 ${cardWidth} overflow-hidden font-sans border border-gray-100 group`}>
-      
-      {/* Top Image */}
-      <div className={`w-full ${imgHeight} overflow-hidden relative`}>
-        {/* Subtle gradient overlay to make cards look premium */}
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none"></div>
-        
-        {/* Badge Overlay */}
-        {displayBadge && (
-          <div className="absolute top-3.5 right-3.5 z-20">
-            <span className={`text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full ${getBadgeStyle()}`}>
-              {displayBadge}
-            </span>
-          </div>
-        )}
-
-        <img
-          src={member.profilePic || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=2e3191&color=fff&size=400`}
-          alt={member.name}
-          className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=2e3191&color=fff&size=400`;
-          }}
+// The blue card is the same in the light and dark themes
+const TeamCard = ({ member }) => (
+  <article
+    className="h-full flex flex-col items-center px-2.5 sm:px-4 pt-4 sm:pt-6 pb-5 rounded-2xl text-center text-white shadow-soft
+      bg-[linear-gradient(165deg,#1c1e66,#2e3191_55%,#474ccb)] border border-[#474ccb]
+      transition duration-200 hover:-translate-y-1 hover:shadow-raised"
+  >
+    <div className="relative w-[88%] max-w-[230px] aspect-square">
+      <div className="w-full h-full rounded-full overflow-hidden border-[3px] sm:border-4 border-white bg-primary flex items-center justify-center">
+        <Photo
+          src={member.thumbnail}
+          alt={member.title}
+          loading="lazy"
+          fallback={
+            <span aria-hidden="true" className="font-heading text-5xl sm:text-7xl text-secondary">{initials(member.title)}</span>
+          }
+          className="w-full h-full object-cover object-top"
         />
       </div>
-
-      {/* Content */}
-      <div className="p-6 text-center relative z-20 bg-white">
-        
-        {/* Name */}
-        <h3 className="text-xl font-bold text-gray-900 mb-1">
-          {member.name}
-        </h3>
-
-        {/* Role */}
-        <p className={`font-extrabold text-sm tracking-wide inline-block px-3 py-1 rounded-md mt-1 ${
-          member.role?.includes('Ex-Technical Head')
-            ? 'text-purple-800 bg-purple-50 border border-purple-200/80'
-            : 'text-blue-700 bg-blue-50'
-        }`}>
-          {member.role}
-        </p>
-
-        {member.department && (
-          <p className="text-gray-500 text-xs mt-2">{member.department}</p>
-        )}
-
-        {/* Social Icons & Links */}
-        <div className="flex justify-center gap-4 mt-5">
-          
-          {member.linkedin && (
-            <a
-              href={member.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 bg-[#0077b5] text-white px-4 py-2 rounded-lg hover:bg-[#005582] transition-colors shadow-sm text-sm font-semibold w-full justify-center"
-            >
-              <i className="fab fa-linkedin font-lg"></i> LinkedIn Profile
-            </a>
-          )}
-
-          {!member.linkedin && member.instagram && (
-            <a
-              href={member.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="text-gray-400 hover:text-pink-600 transition"
-            >
-              <i className="fab fa-instagram text-xl"></i>
-            </a>
-          )}
-
-          {!member.linkedin && member.email && (
-            <a
-              href={`mailto:${member.email}`}
-              className="text-gray-400 hover:text-red-500 transition"
-            >
-              <i className="fas fa-envelope text-xl"></i>
-            </a>
-          )}
-
-        </div>
-      </div>
+      {member.linkedin && (
+        <a
+          href={member.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${member.title} on LinkedIn`}
+          className="absolute -right-1 sm:right-[4%] -bottom-1 sm:bottom-[4%] w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full
+            bg-white text-secondary shadow-md hover:bg-primary transition-colors"
+        >
+          <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d={LINKEDIN} /></svg>
+        </a>
+      )}
     </div>
-  );
-};
+    <h3 className="mt-4 font-heading text-lg sm:text-[22px] leading-tight">{member.title}</h3>
+    <p className="mt-2.5 px-3 py-1 rounded-2xl bg-white/15 text-xs sm:text-[13px] leading-snug">{member.role}</p>
+    {member.department && <p className="mt-2 text-xs sm:text-sm text-white/85">{member.department}</p>}
+    {member.group === 'Alumni' && <p className="mt-2 text-xs sm:text-sm text-white/85">{member.date}</p>}
+  </article>
+);
 
 export default TeamCard;

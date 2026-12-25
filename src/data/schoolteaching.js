@@ -1,9 +1,4 @@
-/**
- * School Teaching Data
- * Contains records of weekly teaching sessions conducted by NSS volunteers
- * Schedule: Every Saturday
- */
-
+// Bundled teaching sessions, shown only when the backend cannot be reached
 export const teachingSessions = [
   // --- 2026 Sessions ---
   {
@@ -257,9 +252,9 @@ export const teachingSessions = [
     thumbnail: "https://res.cloudinary.com/dvyqclu7y/image/upload/v1774119594/20260207_094852_dg37qs.jpg",
     volunteers: 9,
     shortDescription: "An exciting blend of language learning for primary classes and hands-on science experiment demonstrations for older students.",
-    description: `This week's session was a blend of language learning and hands on science. First and second standard students were taught English basics such as weekdays, months, and simple "Myself" introductions, helping them speak with more confidence.
+    description: `This week's session was a blend of language learning and hands-on science. First and second standard students were taught English basics such as weekdays, months, and simple "Myself" introductions, helping them speak with more confidence.
     
-    For Classes third to seventh, Science experiment demonstrations were conducted, including Let’s Explore Air!, The Mystery of Surface Tension, and Balance Yourself. Students actively observed, questioned, and enjoyed learning science through real life demonstrations.
+    For Classes third to seventh, Science experiment demonstrations were conducted, including Let’s Explore Air!, The Mystery of Surface Tension, and Balance Yourself. Students actively observed, questioned, and enjoyed learning science through real-life demonstrations.
     
     It was a lively and engaging session filled with curiosity, learning, and smiles.`,
     learningOutcome: "Students gained confidence in basic English speaking and developed scientific curiosity through real-life demonstration of concepts.",
@@ -319,7 +314,7 @@ export const teachingSessions = [
     thumbnail: "https://res.cloudinary.com/dvyqclu7y/image/upload/v1774116454/20260103_094312_d1m4tw.jpg",
     volunteers: 6,
     shortDescription: "A balanced and productive session celebrating Savitribai Phule Jayanti with inspiring speeches, followed by regular teaching and computer lab activities.",
-    description: `Today’s school teaching session began with the celebration of Savitribai Phule Jayanti. Students were introduced to the inspiring life of Savitribai Phule and her remarkable contribution to Girl's Education. 
+    description: `Today’s school teaching session began with the celebration of Savitribai Phule Jayanti. Students were introduced to the inspiring life of Savitribai Phule and her remarkable contribution to girls' education. 
     A few students delivered short speeches, making the celebration thoughtful and meaningful.
     
 
@@ -331,7 +326,7 @@ export const teachingSessions = [
 
 
     Overall, it was a balanced and productive session filled with inspiration, learning, and positive energy.`,
-    learningOutcome: "We celebrated Savitribai Phule's vision through action empowering our students with confident English communication, strong foundational math skills, and hands-on computer training",
+    learningOutcome: "We celebrated Savitribai Phule's vision through action, empowering our students with confident English communication, strong foundational math skills, and hands-on computer training.",
     classActivities: [
       { standard: "All Students", activity: "Savitribai Phule Jayanti Celebration & Speeches" },
       { standard: "1st - 2nd Std", activity: "Self-Introduction in English & Interactive Activities" },
@@ -389,8 +384,8 @@ export const teachingSessions = [
     subject: "Physical Education & Health",
     thumbnail: "https://res.cloudinary.com/dvyqclu7y/image/upload/v1774185791/Screenshot_2026-03-22_185219_zlhwyx.png",
     volunteers: 4,
-    shortDescription: "This week session promoted physical fitness, healthy habits, and teamwork through traditional outdoor games.",
-    description: ` NSS School Teaching Activity was conducted during week with the aim of promoting physical fitness and healthy habits among school students. Volunteers explained the importance of regular physical exercise and how daily workouts help in maintaining good health, improving concentration, and building discipline.
+    shortDescription: "This week's session promoted physical fitness, healthy habits, and teamwork through traditional outdoor games.",
+    description: `The second NSS School Teaching Activity was conducted during the week with the aim of promoting physical fitness and healthy habits among school students. Volunteers explained the importance of regular physical exercise and how daily workouts help in maintaining good health, improving concentration, and building discipline.
 
     To make the session engaging, the volunteers organized outdoor games including traditional games such as kho-kho. The rules were explained in a simple and clear manner so that students from all classes could participate comfortably. The volunteers guided the students throughout, ensured proper coordination, and maintained discipline and safety. At the end of the session, small gifts in the form of flowers were distributed to appreciate and motivate the students.`,
     learningOutcome: "Understanding of physical fitness importance; improved teamwork, sportsmanship, discipline, and confidence through active participation in outdoor games.",
@@ -622,7 +617,7 @@ export const teachingSessions = [
     shortDescription: "Comprehensive academic support with English storytelling for 4th std, phonics for juniors, and scholarship English prep for 5th std.",
     description: `The tenth NSS School Teaching Activity focused on subject-wise academic support for students of different classes. First standard students were taught English alphabets and basic word formation. Sixth and seventh standard students were taught Mathematics and basic computer concepts.
 
-    Second and third standard students were engaged in English learning through words from all alphabets, drawing activities, pronunciation, and phonics. Fourth standard students were taught English through storytelling, including the stories of the rabbit and the tortoise and Maya the milkmaid, followed by question and answers, along with reading of History Chapter 1. Fifth standard scholarship students were taught the English syllabus as part of their scholarship preparation.`,
+    Second and third standard students were engaged in English learning through words from all alphabets, drawing activities, pronunciation, and phonics. Fourth standard students were taught English through storytelling, including the stories of the rabbit and the tortoise and Maya the milkmaid, followed by questions and answers, along with reading of History Chapter 1. Fifth standard scholarship students were taught the English syllabus as part of their scholarship preparation.`,
     learningOutcome: "Improved English alphabets and word formation; strengthened Maths and computer knowledge for seniors; better pronunciation and phonics; enhanced comprehension through storytelling; scholarship English syllabus clarity.",
     classActivities: [
       { standard: "1st Std", activity: "English Alphabets & Basic Word Formation" },
@@ -824,12 +819,3 @@ export const getTeachingSessionById = (id) => {
 export const getTeachingYears = () => {
   return [...new Set(teachingSessions.map(s => s.year))].sort((a, b) => b - a);
 };
-
-// Get sessions by subject
-export const getSessionsBySubject = (subjectFragment) => {
-  return teachingSessions.filter(session =>
-    session.subject.toLowerCase().includes(subjectFragment.toLowerCase())
-  );
-};
-
-export default teachingSessions;

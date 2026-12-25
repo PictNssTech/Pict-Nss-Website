@@ -1,0 +1,222 @@
+[
+  {
+    "slug": "2026_program_amol_ingole",
+    "year": 2026,
+    "title": "Mr. Amol Ingole",
+    "role": "NSS Program Officer",
+    "group": "Program Officers",
+    "order": 1,
+    "department": "Electronics & Telecommunication",
+    "linkedin": "",
+    "photo": "/about/amol_sir.JPG"
+  },
+  {
+    "slug": "2026_program_bhakti_kadam",
+    "year": 2026,
+    "title": "Ms. Bhakti Kadam",
+    "role": "NSS Team Member",
+    "group": "Program Officers",
+    "order": 2,
+    "department": "",
+    "linkedin": "",
+    "photo": "/about/bhakti_mam.jpeg"
+  },
+  {
+    "slug": "2026_core_akshay_gadhve",
+    "year": 2026,
+    "title": "Akshay Gadhve",
+    "role": "Overall Activity Head",
+    "group": "Core Team",
+    "order": 1,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_pradnya_pawar",
+    "year": 2026,
+    "title": "Pradnya Pawar",
+    "role": "Public Relation Head",
+    "group": "Core Team",
+    "order": 2,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_kabir_malge",
+    "year": 2026,
+    "title": "Kabir Malge",
+    "role": "Public Relation Head",
+    "group": "Core Team",
+    "order": 3,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_omkar_ingale",
+    "year": 2026,
+    "title": "Omkar Ingale",
+    "role": "Treasurer",
+    "group": "Core Team",
+    "order": 4,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_mayuresh_sarode",
+    "year": 2026,
+    "title": "Mayuresh Sarode",
+    "role": "Technical Head",
+    "group": "Core Team",
+    "order": 5,
+    "department": "",
+    "linkedin": "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
+    "photo": "/about/Mayuresh.jpeg"
+  },
+  {
+    "slug": "2026_core_shruti_shinde",
+    "year": 2026,
+    "title": "Shruti Shinde",
+    "role": "Publicity Head",
+    "group": "Core Team",
+    "order": 6,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_divya_thag",
+    "year": 2026,
+    "title": "Divya Thag",
+    "role": "Design Head",
+    "group": "Core Team",
+    "order": 7,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_om_tewale",
+    "year": 2026,
+    "title": "Om Tewale",
+    "role": "Design Head",
+    "group": "Core Team",
+    "order": 8,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_shreya_pawate",
+    "year": 2026,
+    "title": "Shreya Pawate",
+    "role": "Content Head",
+    "group": "Core Team",
+    "order": 9,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_aniket_joshi",
+    "year": 2026,
+    "title": "Aniket Joshi",
+    "role": "Content Head",
+    "group": "Core Team",
+    "order": 10,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_payal_chavan",
+    "year": 2026,
+    "title": "Payal Chavan",
+    "role": "Data & CCA Head",
+    "group": "Core Team",
+    "order": 11,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_krushna_dhurve",
+    "year": 2026,
+    "title": "Krushna Dhurve",
+    "role": "Data & CCA Head",
+    "group": "Core Team",
+    "order": 12,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_abhijeet_salunke",
+    "year": 2026,
+    "title": "Abhijeet Salunke",
+    "role": "Social Media & Videography Head",
+    "group": "Core Team",
+    "order": 13,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_core_aarush_harkal",
+    "year": 2026,
+    "title": "Aarush Harkal",
+    "role": "Social Media & Videography Head",
+    "group": "Core Team",
+    "order": 14,
+    "department": "",
+    "linkedin": "",
+    "photo": ""
+  },
+  {
+    "slug": "2026_technical_mayuresh_sarode",
+    "year": 2026,
+    "title": "Mayuresh Sarode",
+    "role": "Technical Head",
+    "group": "Technical Team",
+    "order": 1,
+    "department": "",
+    "linkedin": "https://www.linkedin.com/in/mayuresh-sarode-bb87b122b/",
+    "photo": "/about/Mayuresh.jpeg"
+  },
+  {
+    "slug": "2026_technical_sudhan_dabhade",
+    "year": 2026,
+    "title": "Sudhan Dabhade",
+    "role": "NSS Volunteer & Developer",
+    "group": "Technical Team",
+    "order": 2,
+    "department": "",
+    "linkedin": "https://www.linkedin.com/in/sudhandabhade/",
+    "photo": "/about/sudhan.jpeg"
+  },
+  {
+    "slug": "2026_technical_snehal_vijay_phatale",
+    "year": 2026,
+    "title": "Snehal Vijay Phatale",
+    "role": "NSS Volunteer & Developer",
+    "group": "Technical Team",
+    "order": 3,
+    "department": "",
+    "linkedin": "https://www.linkedin.com/in/snehal-phatale-388221362/",
+    "photo": "/about/snehal.jpeg"
+  },
+  {
+    "slug": "2025_alumni_rushikesh_bhabad",
+    "year": 2025,
+    "title": "Rushikesh Bhabad",
+    "role": "Ex-Technical Head",
+    "group": "Alumni",
+    "order": 1,
+    "department": "",
+    "linkedin": "https://www.linkedin.com/in/rushikesh-bhabad/",
+    "photo": "/about/Rushikesh.jpeg"
+  }
+]

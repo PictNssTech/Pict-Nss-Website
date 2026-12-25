@@ -11,58 +11,43 @@ module.exports = {
         primary: "#dde1f8",      // Light Blue (soft blue for backgrounds)
         secondary: "#2e3191",    // NSS Blue (deep blue)
         accent: "#ec1c24",       // NSS Red (vibrant red for accents)
-        white: "#FFFFFF",
         softGrey: "#F6F6F6",
         textDark: "#1A1A1A",
+        // These change with the light or dark theme. Their values are in src/styles/globals.css
+        page: "rgb(var(--page) / <alpha-value>)",
+        band: "rgb(var(--band) / <alpha-value>)",
+        card: "rgb(var(--card) / <alpha-value>)",
+        tile: "rgb(var(--tile) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        heading: "rgb(var(--heading) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        action: "rgb(var(--action) / <alpha-value>)",
+        hero: "rgb(var(--hero) / <alpha-value>)",
+        foot: "rgb(var(--foot) / <alpha-value>)",
+        edge: "rgb(var(--edge) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        mark: "rgb(var(--mark) / <alpha-value>)",
+        good: "rgb(var(--good) / <alpha-value>)",
+        "good-tile": "rgb(var(--good-tile) / <alpha-value>)",
       },
       // Custom font family
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Marcellus', 'Georgia', 'serif'],
       },
-      // Custom animations
-      animation: {
-        'fade-in': 'fadeIn 0.5s ease-in-out',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'slide-down': 'slideDown 0.3s ease-out',
-        'scale-up': 'scaleUp 0.3s ease-out',
-        'carousel-fade': 'carouselFade 0.7s ease-in-out',
-        'bounce-gentle': 'bounceGentle 2s infinite',
-      },
+      // Plays once when something appears
       keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        slideDown: {
-          '0%': { transform: 'translateY(-10px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        scaleUp: {
-          '0%': { transform: 'scale(0.95)', opacity: '0' },
-          '100%': { transform: 'scale(1)', opacity: '1' },
-        },
-        carouselFade: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        bounceGentle: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-5px)' },
-        },
+        rise: { from: { opacity: 0, transform: 'translateY(14px)' } },
       },
-      // Custom box shadows - Using NSS Blue
+      animation: {
+        rise: 'rise 0.5s ease-out backwards',
+      },
+      // Custom box shadows - Using NSS Blue. A shadow must not share its name with a colour above,
+      // or Tailwind draws it in that colour
       boxShadow: {
-        'card': '0 4px 6px -1px rgba(46, 49, 145, 0.1), 0 2px 4px -1px rgba(46, 49, 145, 0.06)',
-        'card-hover': '0 20px 25px -5px rgba(46, 49, 145, 0.15), 0 10px 10px -5px rgba(46, 49, 145, 0.08)',
-        'dropdown': '0 10px 40px -10px rgba(46, 49, 145, 0.2)',
-      },
-      // Custom transitions
-      transitionDuration: {
-        '400': '400ms',
+        'soft': '0 4px 6px -1px rgba(46, 49, 145, 0.1), 0 2px 4px -1px rgba(46, 49, 145, 0.06)',
+        'raised': '0 20px 25px -5px rgba(46, 49, 145, 0.15), 0 10px 10px -5px rgba(46, 49, 145, 0.08)',
       },
     },
   },

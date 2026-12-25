@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import usePageTitle from '../../hooks/usePageTitle';
 import { initiateAdminLogin, getAdminAuth } from './adminStore';
 
 const AdminLogin = () => {
+  usePageTitle('Admin Login');
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,15 +26,8 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const res = await initiateAdminLogin(email, password);
-      // Navigate to OTP verification with temp session
-      navigate('/admin/verify-otp', {
-        state: {
-          tempAuthId: res.tempAuthId,
-          email: res.email,
-          demoOtp: res.demoOtp
-        }
-      });
+      await initiateAdminLogin(email, password);
+      navigate('/admin/verify-otp');
     } catch (err) {
       setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
@@ -54,7 +49,7 @@ const AdminLogin = () => {
             <div className="w-16 h-16 mx-auto bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-black/20 mb-4 transform hover:scale-105 transition-transform">
               <span className="text-secondary font-extrabold text-2xl tracking-wider">NSS</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">PICT NSS Unit</h1>
+            <h1 className="text-2xl sm:text-3xl">PICT NSS Unit</h1>
             <p className="text-primary text-sm font-medium mt-1">Administration Control Portal</p>
             <div className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs text-white/80">
               <svg className="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
@@ -66,7 +61,7 @@ const AdminLogin = () => {
 
           {/* Error Alert */}
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-accent/20 border border-accent/40 text-red-100 text-sm flex items-start gap-3 animate-fade-in">
+            <div role="alert" className="mb-6 p-4 rounded-xl bg-accent/20 border border-accent/40 text-red-100 text-sm flex items-start gap-3">
               <svg className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -77,7 +72,7 @@ const AdminLogin = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
+              <label htmlFor="admin-email" className="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
                 Admin Email
               </label>
               <div className="relative">
@@ -87,7 +82,9 @@ const AdminLogin = () => {
                   </svg>
                 </div>
                 <input
+                  id="admin-email"
                   type="email"
+                  autoComplete="username"
                   required
                   placeholder="admin@pictnss.com or nss@pict.edu"
                   value={email}
@@ -99,7 +96,7 @@ const AdminLogin = () => {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-white/80">
+                <label htmlFor="admin-password" className="block text-xs font-semibold uppercase tracking-wider text-white/80">
                   Password
                 </label>
               </div>
@@ -110,7 +107,9 @@ const AdminLogin = () => {
                   </svg>
                 </div>
                 <input
+                  id="admin-password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   required
                   placeholder="••••••••"
                   value={password}
@@ -120,6 +119,7 @@ const AdminLogin = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-white/50 hover:text-white transition-colors"
                 >
                   {showPassword ? (
@@ -172,11 +172,6 @@ const AdminLogin = () => {
               <span>Back to PICT NSS Main Website</span>
             </Link>
           </div>
-        </div>
-
-        {/* Demo Hint */}
-        <div className="mt-6 text-center text-xs text-white/40">
-          Tip: You can use <span className="text-primary font-mono">admin@pictnss.com</span> with any 6+ char password.
         </div>
       </div>
     </div>
