@@ -23,10 +23,16 @@ const MODULES = {
   camps: { slug: '2027_test_record', build: (f) => ({ ...base, endDate: '2027-02-11', gallery: [f] }) },
   'school-teaching': { slug: '2027_week_1', build: (f) => ({ ...base, weekLabel: 'Week 1', gallery: [f] }) },
   gallery: { build: (f) => ({ ...base, category: 'General', image: f }) },
-  magazines: { slug: 'mag-2027', build: (f) => ({ ...base, pages: [{ type: 'title', title: 'Cover', image: f }] }) }
+  magazines: { slug: 'mag-2027', build: (f) => ({ ...base, pages: [{ type: 'title', title: 'Cover', image: f }] }) },
+  blogs: { slug: '2027_test_record', build: (f) => ({ ...base, author: 'A Student', description: 'Text', gallery: [f] }) },
+  team: {
+    slug: '2027_test_record',
+    date: '2027-28',
+    build: (f) => ({ title: base.title, year: 2027, role: 'Head', group: 'Core Team', photo: f })
+  }
 };
 
-for (const [name, { slug, build }] of Object.entries(MODULES)) {
+for (const [name, { slug, build, date }] of Object.entries(MODULES)) {
   describe(name, () => {
     test('needs a signed-in admin', async () => {
       assert.equal((await api.call('GET', `/admin/${name}`)).status, 401);
@@ -42,7 +48,7 @@ for (const [name, { slug, build }] of Object.entries(MODULES)) {
       const { id, form } = created.data;
       if (slug) assert.equal(id, slug);
       assert.equal(form.notAField, undefined);
-      assert.equal(form.eventDate, '2027-02-05');
+      assert.equal(form.eventDate, date ? '2027-07-01' : '2027-02-05');
 
       // The new year shows up by itself, and storage details stay private
       assert.ok((await site(`/${name}/years`)).data.includes(2027));
@@ -76,7 +82,7 @@ for (const [name, { slug, build }] of Object.entries(MODULES)) {
       const [file] = await png(name);
       const first = await admin('POST', `/${name}`, build(file));
       const second = await admin('POST', `/${name}`, build(file));
-      const target = { title: 'test RECORD', date: '2027-02-05' };
+      const target = { title: 'test RECORD', date: date || '2027-02-05' };
 
       assert.equal((await admin('DELETE', `/${name}/by-title-date`, { ...target, title: 'Nope' })).status, 404);
       const conflict = await admin('DELETE', `/${name}/by-title-date`, target);
@@ -93,10 +99,11 @@ for (const [name, { slug, build }] of Object.entries(MODULES)) {
       const [file] = await png(name);
       const send = (changes) => admin('POST', `/${name}`, { ...build(file), ...changes });
       assert.equal((await send({ title: 'x' })).status, 400);
-      assert.equal((await send({ eventDate: '2027-02-31' })).status, 400);
-      assert.equal((await send({ year: 'abc' })).status, 400);
+      if (!date) assert.equal((await send({ eventDate: '2027-02-31' })).status, 400);
+      if (name !== 'blogs') assert.equal((await send({ year: 'abc' })).status, 400);
       assert.equal((await admin('POST', `/${name}`, build({ url: 'https://a.test/b.png', publicId: 'other/x' }))).status, 400);
       assert.equal((await admin('POST', `/${name}`, build({ url: 'javascript:alert(1)' }))).status, 400);
+      assert.equal((await admin('POST', `/${name}`, build({ url: '//evil.test/a.png' }))).status, 400);
     });
   });
 }
@@ -124,6 +131,36 @@ test('several photos can be added at once', async () => {
   assert.equal(added.data.length, 3);
   assert.equal((await site('/gallery?category=Activities&year=2027')).data.total, 3);
   assert.equal((await admin('POST', '/gallery/bulk', { ...base, category: 'Activities', images: [] })).status, 400);
+
+  // Pages do not overlap, and only what is on the website can be chosen as a filter
+  const pages = await Promise.all([1, 2].map((page) => site(`/gallery?category=Activities&year=2027&limit=2&page=${page}`)));
+  assert.deepEqual(pages.map(({ data }) => data.items.length), [2, 1]);
+  assert.equal(new Set(pages.flatMap(({ data }) => data.items.map(({ id }) => id))).size, 3);
+  await admin('POST', '/gallery', { ...base, year: 2031, category: 'NSS Camp', image: images[0], isPublished: false });
+  const { data: choices } = await site('/gallery/filters');
+  assert.ok(choices.year.includes(2027) && !choices.year.includes(2031));
+  assert.ok(choices.category.includes('Activities') && !choices.category.includes('NSS Camp'));
+  assert.equal(choices.total, (await site('/gallery')).data.total);
+  assert.equal(choices.counts.category.Activities, (await site('/gallery?category=Activities')).data.total);
+});
+
+test('a blog takes its year from its date', async () => {
+  const blog = { ...base, title: 'Dated', author: 'A', description: 'Text' };
+  const { data } = await admin('POST', '/blogs', blog);
+  const moved = await admin('PATCH', `/blogs/${data.id}`, { eventDate: '2029-01-01' });
+  assert.equal(moved.data.year, 2029);
+  assert.equal((await admin('POST', '/blogs', { ...blog, author: '' })).status, 400);
+});
+
+test('team members are ordered, and links are checked', async () => {
+  const member = { year: 2030, role: 'Head', group: 'Core Team' };
+  await admin('POST', '/team', { ...member, title: 'Second', order: 2 });
+  await admin('POST', '/team', { ...member, title: 'First', order: 1 });
+  const { items } = (await site('/team?year=2030')).data;
+  assert.deepEqual(items.map((item) => item.title), ['First', 'Second']);
+  assert.equal(items[0].date, '2030–31');
+  assert.equal((await admin('POST', '/team', { ...member, title: 'Bad', linkedin: 'javascript:alert(1)' })).status, 400);
+  assert.equal((await admin('POST', '/team', { ...member, title: 'Bad', group: 'Nobody' })).status, 400);
 });
 
 test('magazines need a PDF or pages before they are shown', async () => {
@@ -150,6 +187,8 @@ test('importing the bundled content keeps ids and never runs twice', async () =>
   assert.deepEqual(
     [await total('activities'), await total('camps'), await total('school-teaching'), await total('gallery')],
     [16, 1, 26, 248]
+  );
+  assert.deepEqual([await total('blogs'), await total('team')], [1, 20]
   );
   assert.equal((await site('/activities/2025_rakhi_making_rakshabandhan')).data.date, 'July 26 & August 09 2025');
   assert.equal((await site('/camps/2026')).data.dates, '23 January – 29 January 2026');

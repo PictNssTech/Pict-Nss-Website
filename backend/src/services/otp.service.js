@@ -49,8 +49,8 @@ const verifyOtpCode = async (tempAuthId, enteredOtp) => {
     throw new ApiError(400, 'Invalid or expired OTP session. Please start login again.');
   }
 
+  // The session is kept for now, so that "Resend Code" still works
   if (new Date() > session.expiresAt) {
-    await OtpSession.deleteOne({ _id: session._id });
     throw new ApiError(400, 'OTP has expired. Please request a new verification code.');
   }
 
@@ -79,7 +79,6 @@ const verifyOtpCode = async (tempAuthId, enteredOtp) => {
 };
 
 module.exports = {
-  generateOtpCode,
   createOtpSession,
   verifyOtpCode
 };

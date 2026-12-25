@@ -28,12 +28,13 @@ const date = z.string('is required').transform((value, ctx) => {
   return parsed;
 });
 
-// A stored file. The publicId is limited to the module's own folder, because it
+// A stored file. The url can also be a path on the website itself, such as
+// /about/photo.jpg. The publicId is limited to the module's own folder, because it
 // decides which file a later delete removes.
 const asset = (folder) =>
   z.object(
     {
-      url: z.string().max(2000).regex(/^https?:\/\//, 'must be a web address'),
+      url: z.string().max(2000).regex(/^(https?:\/\/|\/(?![/\\]))/, 'must be a web address'),
       publicId: z
         .string()
         .max(500)

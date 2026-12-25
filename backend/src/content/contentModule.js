@@ -14,6 +14,9 @@ const INTERNAL_FIELDS = ['_id', '__v', 'slug', 'createdBy', 'createdAt', 'update
 
 const send = (res, status, data, message) => res.status(status).json(new ApiResponse(status, data, message));
 
+// Lets "2026-27" match "2026–27", since the long dash is hard to type
+const comparable = (text) => text.trim().toLowerCase().replace(/[–—]/g, '-');
+
 const slugWords = (text) =>
   text
     .toLowerCase()
@@ -35,6 +38,8 @@ const uploadedAssets = (value) => {
  *   singular     used in messages, e.g. "Activity"
  *   Model        mongoose model made with contentSchema()
  *   fields       zod fields accepted from the admin panel
+ *   derive       optional (data) => stored values worked out from the sent ones
+ *   sort         order of the records, newest first by default
  *   check        optional rule that needs several fields; returns an error message
  *   present      (doc) => what the website pages use
  *   assetPaths   fields that hold uploaded files
@@ -49,6 +54,8 @@ const createContentModule = ({
   singular,
   Model,
   fields,
+  derive = () => ({}),
+  sort = NEWEST_FIRST,
   check = () => null,
   present,
   assetPaths,
@@ -64,7 +71,7 @@ const createContentModule = ({
 
   const validate = (shape, body) => {
     const result = shape.safeParse(body ?? {});
-    if (result.success) return result.data;
+    if (result.success) return { ...result.data, ...derive(result.data) };
     const errors = result.error.issues.map((issue) => `${issue.path.join('.') || 'Request'} ${issue.message}`);
     throw new ApiError(400, `${errors.join('. ')}.`, errors);
   };
@@ -139,7 +146,7 @@ const createContentModule = ({
   const adminRoutes = express.Router();
 
   adminRoutes.get('/', asyncHandler(async (req, res) => {
-    const docs = await Model.find().sort(NEWEST_FIRST);
+    const docs = await Model.find().sort(sort);
     send(res, 200, docs.map(presentAdmin));
   }));
 
@@ -154,14 +161,14 @@ const createContentModule = ({
   // Must stay above /:id, or "by-title-date" would be read as an id.
   // Body: { title, date }  (date: YYYY-MM-DD, or as shown on the site)
   adminRoutes.delete('/by-title-date', requireStrings('title', 'date'), asyncHandler(async (req, res) => {
-    const title = req.body.title.trim().toLowerCase();
-    const date = req.body.date.trim().toLowerCase();
+    const title = comparable(req.body.title);
+    const date = comparable(req.body.date);
     const isoDate = parseIsoDate(date);
 
     const matches = (await Model.find()).filter(
       (doc) =>
-        doc.title.toLowerCase() === title &&
-        (isoDate ? doc.eventDate.getTime() === isoDate.getTime() : doc.displayDate.toLowerCase() === date)
+        comparable(doc.title) === title &&
+        (isoDate ? doc.eventDate.getTime() === isoDate.getTime() : comparable(doc.displayDate) === date)
     );
     if (!matches.length) throw new ApiError(404, 'No record matches that title and date.');
     if (matches.length > 1 && req.query.force !== 'true') {
@@ -228,7 +235,7 @@ const createContentModule = ({
     const limit = positiveInt(req.query.limit, 20, MAX_PAGE_SIZE);
     const page = positiveInt(req.query.page, 1, 100000);
     const [docs, total] = await Promise.all([
-      Model.find(filter).sort(NEWEST_FIRST).skip((page - 1) * limit).limit(limit),
+      Model.find(filter).sort(sort).skip((page - 1) * limit).limit(limit),
       Model.countDocuments(filter)
     ]);
     send(res, 200, { items: docs.map(presentPublic), total, page, limit });
@@ -238,6 +245,27 @@ const createContentModule = ({
     const years = await Model.distinct('year', { isPublished: true });
     send(res, 200, years.sort((a, b) => b - a));
   }));
+
+  // The values the public list can be filtered by, and how many records there are, e.g.
+  // { year: [2026], category: ["General"], total: 5, counts: { category: { General: 5 } } }
+  if (filters.length) {
+    publicRoutes.get('/filters', asyncHandler(async (req, res) => {
+      const published = { isPublished: true };
+      const [year, total, ...groups] = await Promise.all([
+        Model.distinct('year', published),
+        Model.countDocuments(published),
+        ...filters.map((key) =>
+          Model.aggregate([{ $match: published }, { $group: { _id: `$${key}`, count: { $sum: 1 } } }, { $sort: { _id: 1 } }])
+        )
+      ]);
+      const named = groups.map((group) => group.filter(({ _id }) => _id));
+      const values = Object.fromEntries(filters.map((key, index) => [key, named[index].map(({ _id }) => _id)]));
+      const counts = Object.fromEntries(
+        filters.map((key, index) => [key, Object.fromEntries(named[index].map(({ _id, count }) => [_id, count]))])
+      );
+      send(res, 200, { year: year.sort((a, b) => b - a), ...values, total, counts });
+    }));
+  }
 
   publicRoutes.get('/:id', asyncHandler(async (req, res) => {
     send(res, 200, presentPublic(await findRecord(req.params.id, { isPublished: true })));

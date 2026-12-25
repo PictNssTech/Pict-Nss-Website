@@ -4,5 +4,7 @@ module.exports = [
   require('./camps/camps.module'),
   require('./schoolTeaching/schoolTeaching.module'),
   require('./gallery/gallery.module'),
-  require('./magazines/magazines.module')
+  require('./magazines/magazines.module'),
+  require('./blogs/blogs.module'),
+  require('./team/team.module')
 ];

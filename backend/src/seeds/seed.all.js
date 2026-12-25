@@ -12,6 +12,8 @@ const activities = require('./data/activities.json');
 const camps = require('./data/camps.json');
 const schoolTeaching = require('./data/schoolTeaching.json');
 const gallery = require('./data/gallery.json');
+const blogs = require('./data/blogs.json');
+const team = require('./data/team.json');
 
 const asAsset = (url) => (url ? { url } : null);
 
@@ -39,7 +41,9 @@ const RECORDS = {
   activities: activities.map(withDate),
   camps: camps.map(withImages),
   'school-teaching': schoolTeaching.map(withDate),
-  gallery: gallery.map((item) => ({ ...item, slug: item.id, image: asAsset(item.src) }))
+  gallery: gallery.map((item) => ({ ...item, slug: item.id, image: asAsset(item.src) })),
+  blogs: blogs.map(withImages),
+  team: team.map((item) => ({ ...item, eventDate: new Date(Date.UTC(item.year, 6, 1)), photo: asAsset(item.photo) }))
 };
 
 const seedAll = async () => {

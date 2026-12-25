@@ -56,7 +56,7 @@ Admin (needs `Authorization: Bearer <token>`):
 | `POST /admin/gallery/bulk` | Add several photos at once |
 | `GET /admin/audit-logs` | Activity log |
 
-Sections: `activities`, `camps`, `school-teaching`, `gallery`, `magazines`. Each is defined in one file under `src/modules`.
+Sections: `activities`, `camps`, `school-teaching`, `gallery`, `magazines`, `blogs`, `team`. Each is defined in one file under `src/modules`.
 
 ## Put it online
 
