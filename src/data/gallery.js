@@ -1,8 +1,4 @@
-/**
- * Gallery Data - All photos from NSS activities, school teaching, camps and events
- * Auto-generated from all Cloudinary images across the codebase
- */
-
+// Bundled photos, shown only when the backend cannot be reached
 export const galleryImages = [
   {
     id: 1,
@@ -1493,16 +1489,3 @@ export const galleryImages = [
     title: "NSS Camp",
   },
 ];
-
-// Get all unique categories
-export const getCategories = () => {
-  return ['All', ...new Set(galleryImages.map(img => img.category))];
-};
-
-// Get images by category
-export const getImagesByCategory = (category) => {
-  if (category === 'All') return galleryImages;
-  return galleryImages.filter(img => img.category === category);
-};
-
-export default galleryImages;

@@ -1,7 +1,7 @@
 /**
  * The form shown for each kind of content. Field names match the backend.
  *
- * Field types: text, area, number, date, year, select, color, checkbox,
+ * Field types: text, url, area, number, date, year, select, color, checkbox,
  *   file   one upload
  *   files  several uploads
  *   lines  a list of texts, one per line
@@ -100,6 +100,8 @@ export const PAGE_TYPES = {
   },
   closing: { label: 'Closing page', fields: [...pageHeading, pageText, pageImage] }
 };
+
+export const TEAM_GROUPS = ['Program Officers', 'Core Team', 'Technical Team', 'Alumni'];
 
 export const MODULE_FORMS = {
   activities: [
@@ -218,11 +220,39 @@ export const MODULE_FORMS = {
     { key: 'pdfFile', label: 'PDF of the magazine', type: 'file', accept: ['pdf'] },
     { key: 'pages', label: 'Pages', type: 'pages', hint: 'Optional when you add a PDF' },
     isPublished
+  ],
+  blogs: [
+    title,
+    { key: 'author', label: 'Author', type: 'text', required: true, max: 100, width: 'third' },
+    eventDate,
+    { key: 'category', label: 'Category', type: 'text', max: 50, width: 'third', placeholder: 'e.g. NSS Camp' },
+    { ...shortDescription, label: 'Short summary' },
+    { ...description, label: 'Full text', rows: 14, max: 30000, required: true },
+    { ...cover, label: 'Cover photo', hint: 'Without one, the first of the other photos is used' },
+    { ...photos, label: 'More photos' },
+    isPublished
+  ],
+  team: [
+    { ...title, label: 'Name', minLength: 2, max: 100 },
+    { key: 'role', label: 'Role', type: 'text', required: true, max: 100, placeholder: 'e.g. Technical Head' },
+    { key: 'group', label: 'Group', type: 'select', width: 'third', options: TEAM_GROUPS },
+    { ...year, label: 'Starting year', hint: '2026 means the 2026–27 team' },
+    { key: 'order', label: 'Position', type: 'number', min: 1, width: 'third', hint: '1 is shown first in the group' },
+    { key: 'department', label: 'Department', type: 'text', max: 100, width: 'half' },
+    { key: 'linkedin', label: 'LinkedIn', type: 'url', max: 300, width: 'half', placeholder: 'https://www.linkedin.com/in/...' },
+    { key: 'photo', label: 'Photo', type: 'file' },
+    isPublished
   ]
 };
 
+const DEFAULTS = {
+  gallery: { category: 'Activities' },
+  team: { group: 'Core Team', order: 1 }
+};
+
+// Values a new record starts with
 export const newFormData = (moduleKey) => ({
-  year: new Date().getFullYear(),
+  ...(MODULE_FORMS[moduleKey].some(({ key }) => key === 'year') && { year: new Date().getFullYear() }),
   isPublished: true,
-  ...(moduleKey === 'gallery' && { category: 'Activities' })
+  ...DEFAULTS[moduleKey]
 });

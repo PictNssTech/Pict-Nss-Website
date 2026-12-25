@@ -2,13 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="icon" href="%PUBLIC_URL%/nss.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1A744A" />
+    <meta name="theme-color" content="#2e3191" />
     <meta name="description" content="PICT NSS Unit - Not Me, But You. Join us in making a difference through social service and community engagement." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+    <script>
+      // Sets the dark theme before anything is drawn, so the page does not flash white
+      try {
+        if (localStorage.getItem('pict-nss-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
     <title>PICT NSS Unit - Not Me, But You</title>
   </head>
   <body>

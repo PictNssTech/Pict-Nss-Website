@@ -1,17 +1,21 @@
-/**
- * MagazineViewer Component
- * Digital magazine viewer with realistic book-style page-turn animation
- * Features: Soft shadows, folded edge effect, page numbers, navigation arrows, zoom toggle
- */
+import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { photoUrl } from '../utils/photoUrl';
 
-import React, { useState, useCallback, useEffect } from 'react';
-
+// Reads a magazine two pages at a time, like an open book
 const MagazineViewer = ({ magazine, onClose }) => {
   const [currentSpread, setCurrentSpread] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipDirection, setFlipDirection] = useState(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const dialogRef = useRef(null);
+
+  // The browser keeps the focus inside an open dialog and returns it afterwards
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   // Handle responsive check
   useEffect(() => {
@@ -34,8 +38,6 @@ const MagazineViewer = ({ magazine, onClose }) => {
   };
 
   const currentPages = getSpreadPages(currentSpread);
-  const nextPages = getSpreadPages(currentSpread + 1);
-  const prevPages = getSpreadPages(currentSpread - 1);
 
   // Page turn handlers
   const goToNextSpread = useCallback(() => {
@@ -67,14 +69,13 @@ const MagazineViewer = ({ magazine, onClose }) => {
     const handleKeyDown = (e) => {
       if (e.key === 'ArrowRight') goToNextSpread();
       if (e.key === 'ArrowLeft') goToPrevSpread();
-      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNextSpread, goToPrevSpread, onClose]);
+  }, [goToNextSpread, goToPrevSpread]);
 
   // Render page content based on type
-  const renderPageContent = (page, isRightPage = false) => {
+  const renderPageContent = (page) => {
     if (!page) {
       return (
         <div className="h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
@@ -93,18 +94,18 @@ const MagazineViewer = ({ magazine, onClose }) => {
             {page.image && (
               <div className="mb-4 md:mb-6">
                 <img 
-                  src={page.image} 
+                  src={photoUrl(page.image)} 
                   alt={page.title}
                   className="w-24 h-24 md:w-32 md:h-32 object-cover rounded-full border-4 border-white shadow-xl"
                 />
               </div>
             )}
-            <h1 className="text-2xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg">
+            <h1 className="text-2xl md:text-4xl text-white mb-2 drop-shadow-lg">
               {page.title}
             </h1>
             <p className="text-sm md:text-lg text-primary mb-3 md:mb-4">{page.subtitle}</p>
             <div className="w-16 md:w-24 h-1 bg-accent rounded-full mb-3 md:mb-4"></div>
-            <p className="text-primary/90 italic text-sm md:text-base">{page.content}</p>
+            <p className="whitespace-pre-line text-primary/90 italic text-sm md:text-base">{page.content}</p>
             <p className="mt-4 md:mt-6 text-xs md:text-sm text-primary/70">
               {magazine.publishDate}
             </p>
@@ -117,19 +118,19 @@ const MagazineViewer = ({ magazine, onClose }) => {
             <div className="flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-4 mb-4">
               {page.image && (
                 <img 
-                  src={page.image} 
+                  src={photoUrl(page.image)} 
                   alt={page.author}
                   className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-full border-2 border-secondary/30 shadow-md"
                 />
               )}
               <div className="text-center md:text-left">
-                <h2 className="text-lg md:text-xl font-bold text-gray-800">{page.title}</h2>
+                <h2 className="text-lg md:text-xl text-gray-800">{page.title}</h2>
                 <p className="text-xs md:text-sm text-gray-600">{page.author}</p>
                 <p className="text-xs text-gray-500">{page.designation}</p>
               </div>
             </div>
             <div className="border-l-4 border-secondary pl-3 md:pl-4">
-              <p className="text-gray-700 leading-relaxed text-xs md:text-sm italic">
+              <p className="whitespace-pre-line text-gray-700 leading-relaxed text-xs md:text-sm italic">
                 "{page.content}"
               </p>
             </div>
@@ -139,21 +140,21 @@ const MagazineViewer = ({ magazine, onClose }) => {
       case 'article':
         return (
           <div className={`${baseClasses} bg-white`}>
-            <h2 className="text-lg md:text-xl font-bold text-gray-800 mb-1">{page.title}</h2>
+            <h2 className="text-lg md:text-xl text-gray-800 mb-1">{page.title}</h2>
             {page.subtitle && (
               <p className="text-xs md:text-sm text-secondary mb-3">{page.subtitle}</p>
             )}
             {page.image && (
               <img 
-                src={page.image} 
+                src={photoUrl(page.image)} 
                 alt={page.title}
                 className="w-full h-24 md:h-32 object-cover rounded-lg mb-3 shadow-md"
               />
             )}
-            <p className="text-gray-700 leading-relaxed text-xs md:text-sm mb-4">
+            <p className="whitespace-pre-line text-gray-700 leading-relaxed text-xs md:text-sm mb-4">
               {page.content}
             </p>
-            {page.stats && (
+            {page.stats?.length > 0 && (
               <div className="grid grid-cols-2 gap-2 md:gap-3">
                 {page.stats.map((stat, idx) => (
                   <div key={idx} className="bg-primary rounded-lg p-2 md:p-3 text-center">
@@ -169,12 +170,12 @@ const MagazineViewer = ({ magazine, onClose }) => {
       case 'gallery':
         return (
           <div className={`${baseClasses} bg-gray-50`}>
-            <h2 className="text-lg md:text-xl font-bold text-gray-800 mb-3 md:mb-4">{page.title}</h2>
+            <h2 className="text-lg md:text-xl text-gray-800 mb-3 md:mb-4">{page.title}</h2>
             <div className="grid grid-cols-2 gap-2">
               {page.images?.map((img, idx) => (
                 <div key={idx} className="group relative">
                   <img 
-                    src={img.src} 
+                    src={photoUrl(img.src)} 
                     alt={img.caption}
                     className="w-full h-16 md:h-24 object-cover rounded-lg shadow-md 
                       group-hover:scale-105 transition-transform duration-300"
@@ -191,7 +192,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
       case 'team':
         return (
           <div className={`${baseClasses} bg-gradient-to-br from-primary to-primary/70`}>
-            <h2 className="text-lg md:text-xl font-bold text-gray-800 mb-3 md:mb-4 text-center">
+            <h2 className="text-lg md:text-xl text-gray-800 mb-3 md:mb-4 text-center">
               {page.title}
             </h2>
             <div className="grid grid-cols-2 gap-2 md:gap-4">
@@ -199,7 +200,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
                 <div key={idx} className="text-center">
                   {member.image ? (
                     <img 
-                      src={member.image} 
+                      src={photoUrl(member.image)} 
                       alt={member.name}
                       className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-full mx-auto 
                         border-2 border-secondary/30 shadow-md"
@@ -224,15 +225,15 @@ const MagazineViewer = ({ magazine, onClose }) => {
         return (
           <div className={`${baseClasses} flex flex-col justify-center 
             bg-gradient-to-br from-secondary via-[#252878] to-[#1a1d5c]`}>
-            <h2 className="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4 text-center">
+            <h2 className="text-xl md:text-2xl text-white mb-3 md:mb-4 text-center">
               {page.title}
             </h2>
-            <p className="text-primary text-center leading-relaxed text-xs md:text-sm mb-4 md:mb-6">
+            <p className="whitespace-pre-line text-primary text-center leading-relaxed text-xs md:text-sm mb-4 md:mb-6">
               {page.content}
             </p>
             {page.image && (
               <img 
-                src={page.image} 
+                src={photoUrl(page.image)} 
                 alt={page.title}
                 className="w-full h-24 md:h-32 object-cover rounded-lg shadow-xl"
               />
@@ -254,7 +255,15 @@ const MagazineViewer = ({ magazine, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-2 md:p-4">
+    <dialog
+      ref={dialogRef}
+      aria-label={magazine.title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="fixed inset-0 m-0 w-screen h-screen max-w-none max-h-none bg-black/90 flex items-center justify-center p-2 md:p-4"
+    >
       {/* Close Button */}
       <button
         onClick={onClose}
@@ -353,10 +362,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
               ${isMobile ? 'w-full h-1/2 rounded-t-lg' : 'w-1/2 h-full rounded-l-lg'}
               shadow-[inset_-10px_0_30px_rgba(0,0,0,0.15)]`}
             style={{
-              transformStyle: 'preserve-3d',
-              transform: flipDirection === 'prev' && isFlipping 
-                ? 'rotateY(0deg)' 
-                : 'rotateY(0deg)'
+              transformStyle: 'preserve-3d'
             }}
           >
             {/* Page Texture */}
@@ -369,7 +375,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
             
             {/* Page Content */}
             <div className="relative h-full z-10">
-              {renderPageContent(currentPages.left, false)}
+              {renderPageContent(currentPages.left)}
             </div>
 
             {/* Page Number */}
@@ -397,9 +403,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
               transition: isFlipping ? 'transform 0.6s ease-in-out' : 'none',
               transform: isFlipping && flipDirection === 'next'
                 ? (isMobile ? 'rotateX(-180deg)' : 'rotateY(-180deg)')
-                : isFlipping && flipDirection === 'prev'
-                ? (isMobile ? 'rotateX(0deg)' : 'rotateY(0deg)')
-                : 'rotateY(0deg)'
+                : 'none'
             }}
           >
             {/* Page Texture */}
@@ -412,7 +416,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
             
             {/* Page Content */}
             <div className="relative h-full z-10">
-              {renderPageContent(currentPages.right, true)}
+              {renderPageContent(currentPages.right)}
             </div>
 
             {/* Page Number */}
@@ -462,7 +466,7 @@ const MagazineViewer = ({ magazine, onClose }) => {
         text-white/50 text-xs hidden md:block">
         Use arrow keys or click arrows to navigate • Press ESC to close
       </div>
-    </div>
+    </dialog>
   );
 };
 

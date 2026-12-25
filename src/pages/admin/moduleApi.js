@@ -1,16 +1,5 @@
-/**
- * Loads and saves admin content through the backend.
- * The Team module (switched off in the dashboard) still uses this browser's
- * localStorage.
- */
-import {
-  adminRequest,
-  getModuleItems,
-  createModuleItem,
-  updateModuleItem,
-  deleteModuleItemById,
-  deleteModuleItemByTitleAndDate
-} from './adminStore';
+// Loads and saves admin content through the backend
+import { adminRequest } from './adminStore';
 
 // Module key in the dashboard -> name in the API
 const API_NAMES = {
@@ -18,13 +7,13 @@ const API_NAMES = {
   camps: 'camps',
   schoolteaching: 'school-teaching',
   gallery: 'gallery',
-  magazine: 'magazines'
+  magazine: 'magazines',
+  blogs: 'blogs',
+  team: 'team'
 };
 
 const MAX_BATCH_FILES = 10;
 const MAX_BATCH_BYTES = 40 * 1024 * 1024;
-
-export const isLiveModule = (moduleKey) => moduleKey in API_NAMES;
 
 const recordPath = (moduleKey, id = '') => `/admin/${API_NAMES[moduleKey]}/${encodeURIComponent(id)}`;
 
@@ -83,11 +72,9 @@ const removeEmptyLines = (form) =>
 const save = async (moduleKey, path, method, form, onProgress) =>
   adminRequest(path, { method, body: removeEmptyLines(await uploadNewFiles(moduleKey, form, onProgress)) });
 
-export const loadItems = async (moduleKey) =>
-  isLiveModule(moduleKey) ? adminRequest(recordPath(moduleKey)) : getModuleItems(moduleKey);
+export const loadItems = (moduleKey) => adminRequest(recordPath(moduleKey));
 
 export const createItem = async (moduleKey, form, onProgress) => {
-  if (!isLiveModule(moduleKey)) return createModuleItem(moduleKey, form);
   if (moduleKey === 'gallery') {
     const added = await save(moduleKey, '/admin/gallery/bulk', 'POST', form, onProgress);
     return { title: added.length === 1 ? form.title : `${form.title} (${added.length} photos)` };
@@ -95,18 +82,12 @@ export const createItem = async (moduleKey, form, onProgress) => {
   return save(moduleKey, recordPath(moduleKey), 'POST', form, onProgress);
 };
 
-export const updateItem = async (moduleKey, id, form, onProgress) =>
-  isLiveModule(moduleKey)
-    ? save(moduleKey, recordPath(moduleKey, id), 'PATCH', form, onProgress)
-    : updateModuleItem(moduleKey, id, form);
+export const updateItem = (moduleKey, id, form, onProgress) =>
+  save(moduleKey, recordPath(moduleKey, id), 'PATCH', form, onProgress);
 
-export const deleteItem = async (moduleKey, id) =>
-  isLiveModule(moduleKey)
-    ? adminRequest(recordPath(moduleKey, id), { method: 'DELETE' })
-    : deleteModuleItemById(moduleKey, id);
+export const deleteItem = (moduleKey, id) => adminRequest(recordPath(moduleKey, id), { method: 'DELETE' });
 
 export const deleteItemByTitleDate = async (moduleKey, title, date, force) => {
-  if (!isLiveModule(moduleKey)) return deleteModuleItemByTitleAndDate(moduleKey, title, date, force);
   try {
     const path = `/admin/${API_NAMES[moduleKey]}/by-title-date${force ? '?force=true' : ''}`;
     const { deletedIds } = await adminRequest(path, { method: 'DELETE', body: { title, date } });

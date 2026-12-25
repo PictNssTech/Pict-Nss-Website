@@ -7,5 +7,6 @@ comment_output.txt
 # Local experimental admin features
 src/pages/admin/components/SectionLayoutDesigner.jsx
 .env.local
+.env.*.local
 .env
 backend/uploads/

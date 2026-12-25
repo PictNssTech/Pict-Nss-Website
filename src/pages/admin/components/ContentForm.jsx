@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PAGE_TYPES } from '../moduleForms';
+import { photoUrl } from '../../../utils/photoUrl';
 
 // Same limits as the backend
 const FILE_KINDS = {
@@ -8,9 +9,9 @@ const FILE_KINDS = {
   pdf: { types: ['application/pdf'], maxMb: 10, label: 'PDF files up to 10 MB' }
 };
 
-const labelClass = 'block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5';
+const labelClass = 'block text-xs font-bold text-ink uppercase tracking-wider mb-1.5';
 const inputClass =
-  'w-full px-4 py-3 rounded-xl border border-gray-200 text-sm bg-white focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none';
+  'w-full px-4 py-3 rounded-xl border border-muted/40 text-sm bg-card focus:ring-2 focus:ring-heading/20 focus:border-heading outline-none';
 const smallButtonClass = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40';
 const widthClass = { half: 'sm:col-span-3', third: 'sm:col-span-2' };
 
@@ -20,17 +21,17 @@ const swap = (list, a, b) => list.map((item, i) => (i === a ? list[b] : i === b 
 
 const FilePreview = ({ item, label, onRemove }) => {
   const name = item.file?.name || item.url;
-  const box = 'w-full h-full rounded-lg object-cover border border-gray-200 bg-gray-100';
+  const box = 'w-full h-full rounded-lg object-cover border border-line bg-tile';
   return (
     <div className="relative w-28 h-20">
       {/\.mp4$/i.test(name) ? (
         <video src={item.url} aria-label={label} className={box} muted />
       ) : /\.pdf$/i.test(name) ? (
-        <a href={item.url} target="_blank" rel="noopener noreferrer" className={`${box} flex items-center justify-center text-xs font-bold text-secondary underline`}>
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className={`${box} flex items-center justify-center text-xs font-bold text-heading underline`}>
           Open PDF
         </a>
       ) : (
-        <img src={item.url} alt={label} loading="lazy" className={box} />
+        <img src={photoUrl(item.url)} alt={label} loading="lazy" className={box} />
       )}
       {item.file && (
         <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold">New</span>
@@ -85,9 +86,9 @@ const FileInput = ({ id, field, value, onChange }) => {
         required={field.required && !items.length}
         accept={kinds.flatMap((k) => k.types).join(',')}
         onChange={addFiles}
-        className="block w-full text-xs text-gray-600"
+        className="block w-full text-xs text-muted"
       />
-      {error && <p role="alert" className="mt-1 text-xs font-semibold text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</p>}
     </>
   );
 };
@@ -99,7 +100,7 @@ const RowControls = ({ index, items, onChange, name }) => (
       disabled={index === 0}
       onClick={() => onChange(swap(items, index, index - 1))}
       aria-label={`Move ${name} up`}
-      className={`${smallButtonClass} bg-white border border-gray-200 text-gray-600`}
+      className={`${smallButtonClass} bg-card border border-line text-muted`}
     >
       ↑
     </button>
@@ -108,7 +109,7 @@ const RowControls = ({ index, items, onChange, name }) => (
       disabled={index === items.length - 1}
       onClick={() => onChange(swap(items, index, index + 1))}
       aria-label={`Move ${name} down`}
-      className={`${smallButtonClass} bg-white border border-gray-200 text-gray-600`}
+      className={`${smallButtonClass} bg-card border border-line text-muted`}
     >
       ↓
     </button>
@@ -116,7 +117,7 @@ const RowControls = ({ index, items, onChange, name }) => (
       type="button"
       onClick={() => onChange(without(items, index))}
       aria-label={`Remove ${name}`}
-      className={`${smallButtonClass} bg-rose-50 text-red-600 hover:bg-red-600 hover:text-white`}
+      className={`${smallButtonClass} bg-danger/10 text-danger hover:bg-red-600 hover:text-white`}
     >
       Remove
     </button>
@@ -130,9 +131,9 @@ const Rows = ({ id, field, value, onChange }) => {
       {items.map((item, index) => {
         const name = `${field.label} ${index + 1}`;
         return (
-          <div key={index} role="group" aria-label={name} className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+          <div key={index} role="group" aria-label={name} className="p-4 rounded-2xl bg-band border border-line">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-gray-500">{name}</span>
+              <span className="text-xs font-bold text-muted">{name}</span>
               <RowControls index={index} items={items} onChange={onChange} name={name} />
             </div>
             <Fields
@@ -147,7 +148,7 @@ const Rows = ({ id, field, value, onChange }) => {
       <button
         type="button"
         onClick={() => onChange([...items, field.newRow?.(items.length) || {}])}
-        className={`${smallButtonClass} bg-secondary/10 text-secondary hover:bg-secondary/20`}
+        className={`${smallButtonClass} bg-action/10 text-heading hover:bg-action/20`}
       >
         + {field.addLabel}
       </button>
@@ -164,9 +165,9 @@ const Pages = ({ id, value, onChange }) => {
       {pages.map((page, index) => {
         const name = `Page ${index + 1}`;
         return (
-          <div key={index} role="group" aria-label={name} className="p-4 rounded-2xl border-2 border-gray-200">
+          <div key={index} role="group" aria-label={name} className="p-4 rounded-2xl border-2 border-line">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-secondary">
+              <span className="text-xs font-bold text-heading">
                 {name}: {PAGE_TYPES[page.type].label}
               </span>
               <RowControls index={index} items={pages} onChange={onChange} name={name} />
@@ -194,7 +195,7 @@ const Pages = ({ id, value, onChange }) => {
         <button
           type="button"
           onClick={() => onChange([...pages, { type: newType }])}
-          className={`${smallButtonClass} bg-secondary/10 text-secondary hover:bg-secondary/20 whitespace-nowrap`}
+          className={`${smallButtonClass} bg-action/10 text-heading hover:bg-action/20 whitespace-nowrap`}
         >
           + Add page
         </button>
@@ -224,7 +225,7 @@ const FieldInput = ({ id, field, value, onChange }) => {
         <input
           {...common}
           type="number"
-          min="0"
+          min={field.min ?? 0}
           step="1"
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
@@ -271,7 +272,7 @@ const FieldInput = ({ id, field, value, onChange }) => {
       return <Fields idPrefix={id} fields={field.fields} data={value || {}} onChange={onChange} />;
     default:
       return (
-        <input {...common} type="text" minLength={field.minLength} maxLength={field.max} value={value || ''} onChange={onText} />
+        <input {...common} type={field.type} minLength={field.minLength} maxLength={field.max} value={value || ''} onChange={onText} />
       );
   }
 };
@@ -280,7 +281,7 @@ const Fields = ({ idPrefix, fields, data, onChange }) => {
   const set = (field, value) => {
     const changed = { ...data, [field.key]: value };
     // The year usually follows the date, but can still be changed afterwards
-    if (field.key === 'eventDate' && value) changed.year = Number(value.slice(0, 4));
+    if (field.key === 'eventDate' && value && fields.some(({ key }) => key === 'year')) changed.year = Number(value.slice(0, 4));
     onChange(changed);
   };
 
@@ -290,13 +291,13 @@ const Fields = ({ idPrefix, fields, data, onChange }) => {
         const id = `${idPrefix}-${field.key}`;
         if (field.type === 'checkbox') {
           return (
-            <label key={field.key} htmlFor={id} className="sm:col-span-6 flex items-center gap-2 text-sm font-semibold text-gray-700">
+            <label key={field.key} htmlFor={id} className="sm:col-span-6 flex items-center gap-2 text-sm font-semibold text-ink">
               <input
                 id={id}
                 type="checkbox"
                 checked={Boolean(data[field.key])}
                 onChange={(e) => set(field, e.target.checked)}
-                className="w-4 h-4 rounded text-secondary"
+                className="w-4 h-4 rounded text-heading"
               />
               {field.label}
             </label>
@@ -307,11 +308,11 @@ const Fields = ({ idPrefix, fields, data, onChange }) => {
         return (
           <div key={field.key} className={widthClass[field.width] || 'sm:col-span-6'}>
             <Label {...(!isList && { htmlFor: id })} className={labelClass}>
-              {field.label} {field.required && <span className="text-red-500">*</span>}
+              {field.label} {field.required && <span className="text-danger">*</span>}
             </Label>
             <FieldInput id={id} field={field} value={data[field.key]} onChange={(value) => set(field, value)} />
             {(field.hint || field.type === 'lines') && (
-              <p className="mt-1 text-xs text-gray-400">{field.hint || 'One per line'}</p>
+              <p className="mt-1 text-xs text-muted">{field.hint || 'One per line'}</p>
             )}
           </div>
         );

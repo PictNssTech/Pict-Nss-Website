@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import usePageTitle from '../../hooks/usePageTitle';
 import { getPendingOtp, verifyAdminOtp, resendAdminOtp } from './adminStore';
 
+const secondsLeft = (pending) => Math.max(0, Math.round(((pending?.expiresAt || 0) - Date.now()) / 1000));
+
 const AdminOtp = () => {
+  usePageTitle('Verify Code');
   const navigate = useNavigate();
   const [pending, setPending] = useState(getPendingOtp);
   const { email, demoOtp } = pending || {};
@@ -10,7 +14,7 @@ const AdminOtp = () => {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  const [timeLeft, setTimeLeft] = useState(() => secondsLeft(pending));
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
 
@@ -25,12 +29,9 @@ const AdminOtp = () => {
 
   // Countdown timer
   useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
+    const timer = setInterval(() => setTimeLeft(secondsLeft(pending)), 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [pending]);
 
   // Format mm:ss
   const formatTime = (seconds) => {
@@ -102,8 +103,9 @@ const AdminOtp = () => {
     setError('');
     setResendSuccess(false);
     try {
-      setPending(await resendAdminOtp());
-      setTimeLeft(300);
+      const renewed = await resendAdminOtp();
+      setPending(renewed);
+      setTimeLeft(secondsLeft(renewed));
       setDigits(['', '', '', '', '', '']);
       setResendSuccess(true);
       inputRefs.current[0]?.focus();
@@ -127,7 +129,7 @@ const AdminOtp = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Verify Your Identity</h1>
+            <h1 className="text-2xl sm:text-3xl">Verify Your Identity</h1>
             <p className="text-white/70 text-sm mt-2">
               We sent a 6-digit verification code to
             </p>
@@ -138,7 +140,7 @@ const AdminOtp = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-accent/20 border border-accent/40 text-red-100 text-sm flex items-start gap-3 animate-fade-in">
+            <div role="alert" className="mb-6 p-4 rounded-xl bg-accent/20 border border-accent/40 text-red-100 text-sm flex items-start gap-3">
               <svg className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -148,7 +150,7 @@ const AdminOtp = () => {
 
           {/* Resend success notice */}
           {resendSuccess && (
-            <div className="mb-6 p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs text-center animate-fade-in">
+            <div role="status" className="mb-6 p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs text-center">
               A fresh verification code has been dispatched.
             </div>
           )}
@@ -161,6 +163,8 @@ const AdminOtp = () => {
                   key={idx}
                   ref={(el) => (inputRefs.current[idx] = el)}
                   type="text"
+                  aria-label={`Digit ${idx + 1} of 6`}
+                  autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                   inputMode="numeric"
                   maxLength={1}
                   value={digit}
@@ -178,12 +182,12 @@ const AdminOtp = () => {
                 <svg className="w-3.5 h-3.5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Expires in {formatTime(timeLeft)}
+                {timeLeft > 0 ? `Expires in ${formatTime(timeLeft)}` : 'Code expired'}
               </span>
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={resending || timeLeft > 240}
+                disabled={resending || Date.now() < pending?.resendAt}
                 className="text-primary hover:text-white font-medium underline underline-offset-4 disabled:opacity-40 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
               >
                 {resending ? 'Sending...' : 'Resend Code'}
